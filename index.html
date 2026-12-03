@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TechSpecialist Season's Greetings</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main id="app">
+  <div class="stars"></div>
+  <section class="stage">
+    <header class="top">
+      <img class="logo" src="assets/tcl-logo.jpg" alt="TechSpecialist logo">
+      <div class="brand">TECHSPECIALIST</div>
+    </header>
+
+    <section id="intro">
+      <div class="ey">SEASON'S GREETINGS · 2026</div>
+      <h1>A Special Greeting<br>for <span id="heroName">Charles</span></h1>
+      <p class="lede">As another remarkable year draws to a close, we have created something special for you.</p>
+      <div class="scene">
+        <div class="env" id="env">
+          <div class="paper"><small>TECHSPECIALIST</small><strong>Season's Greetings</strong>Especially for <span class="person">Charles</span></div>
+          <div class="flap"></div>
+          <button class="seal" id="seal" type="button" aria-label="Open your greeting"><img src="assets/tcl-logo.jpg" alt=""></button>
+          <span class="hand" aria-hidden="true">👆</span>
+        </div>
+      </div>
+      <p class="hint">Tap the logo to open</p>
+    </section>
+
+    <section id="cards" aria-live="polite"></section>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
