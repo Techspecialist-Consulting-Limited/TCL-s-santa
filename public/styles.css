@@ -86,3 +86,19 @@ h1 span{color:var(--g)}
 }
 
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Loading, failed link, and long organisation names */
+.loading h1,.loading .env{visibility:hidden}
+.failed h1,.failed .lede,.failed .scene,.failed .ey{display:none}
+.failed .hint{max-width:420px;font-size:18px;line-height:1.5}
+h1 span,.card p,.paper .person{overflow-wrap:anywhere}
+.long-name h1{font-size:clamp(24px,min(5.6vw,5.6vh),52px)}
+.long-name .paper{padding-top:14px}
+.long-name .paper strong{margin:4px}
+.long-name .paper .person{display:block;font-size:13px;line-height:1.3}
+
+/* Applied by app.js when a long message would overflow */
+.card.dense{padding:14px 20px}
+.card.dense h2{font-size:21px;margin:4px 0 8px}
+.card.dense p{font-size:13px;line-height:1.45;margin-bottom:6px}
+.card.dense .controls{margin-top:8px}

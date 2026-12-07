@@ -1,0 +1,8 @@
+# Recipient lists must never reach GitHub
+*.csv
+*.xlsx
+*.xls
+
+.vercel
+.env*
+node_modules/

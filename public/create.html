@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Create a greeting · TechSpecialist</title>
+<link rel="stylesheet" href="create.css">
+</head>
+<body>
+<header>
+  <img src="assets/tcl-logo.jpg" alt="TechSpecialist logo">
+  <h1>Create a greeting</h1>
+</header>
+
+<main>
+  <form id="gate" class="panel narrow">
+    <label for="passcode">Team passcode</label>
+    <input id="passcode" type="password" autocomplete="current-password" required>
+    <button class="primary">Unlock</button>
+    <p class="error" id="gateError" role="alert"></p>
+  </form>
+
+  <div id="tool" hidden>
+    <nav class="modes" aria-label="How many greetings">
+      <button type="button" id="modeOne" aria-pressed="true">One greeting</button>
+      <button type="button" id="modeMany" aria-pressed="false">Many at once</button>
+    </nav>
+
+    <section class="panel" id="one">
+      <form id="oneForm">
+        <fieldset>
+          <legend>Who is it for?</legend>
+          <label class="choice"><input type="radio" name="audience" value="staff" checked><span><b>Staff</b>With Our Appreciation</span></label>
+          <label class="choice"><input type="radio" name="audience" value="client"><span><b>Client / Partner</b>Thank You for Your Partnership</span></label>
+        </fieldset>
+
+        <label for="name">Name of the person or organisation</label>
+        <input id="name" maxlength="60" required autocomplete="off">
+
+        <label for="message">Message on the first card</label>
+        <textarea id="message" rows="6" maxlength="350" required aria-describedby="count"></textarea>
+        <p class="meta" id="count"></p>
+
+        <label for="email">Their email <span>(optional, not saved on the server)</span></label>
+        <input id="email" type="email" autocomplete="off">
+
+        <button class="primary">Create link</button>
+        <p class="error" id="oneError" role="alert"></p>
+      </form>
+
+      <div class="result" id="result" hidden>
+        <h2 id="resultTitle" tabindex="-1">Link ready</h2>
+        <input id="link" readonly aria-label="Greeting link">
+        <div class="actions">
+          <button type="button" id="copy" class="primary">Copy link</button>
+          <a id="preview" class="button" target="_blank" rel="noopener">Preview</a>
+          <a id="mail" class="button">Open in email</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="many" hidden>
+      <label for="rows">Paste rows from Excel: name, email, audience, message</label>
+      <p class="meta">Audience is <b>staff</b> or <b>client</b> (partner also works). Leave the message empty to use the standard one.</p>
+      <textarea id="rows" rows="8" placeholder="Ada Obi&#9;ada@example.com&#9;staff&#10;Acme Ltd&#9;info@example.com&#9;client"></textarea>
+      <p class="meta" id="summary" role="status"></p>
+      <div class="tablewrap"><table id="table" hidden><thead><tr><th>Name</th><th>Email</th><th>Audience</th><th>Result</th></tr></thead><tbody></tbody></table></div>
+      <div class="actions">
+        <button type="button" id="createMany" class="primary" disabled>Create links</button>
+        <button type="button" id="download" hidden>Download CSV for mail merge</button>
+      </div>
+      <p class="error" id="manyError" role="alert"></p>
+    </section>
+
+    <section class="panel" id="recentPanel" hidden>
+      <div class="head"><h2>Recent links on this computer</h2><button type="button" id="clear">Clear list</button></div>
+      <ul id="recent"></ul>
+    </section>
+  </div>
+</main>
+<script src="create.js"></script>
+</body>
+</html>
