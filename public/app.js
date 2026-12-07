@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const app=$('app'),intro=$('intro'),env=$('env'),seal=$('seal'),cards=$('cards'),hint=$('hint');
-let i=0,opening=false,data=[];
+let i=0,opening=false,turning=false,data=[];
 
 // Cards 2 to 4 are fixed for each audience; card 1 carries the typed message
 const SETS={
@@ -27,10 +27,10 @@ function build({audience,name,greet=name,message}){
   const set=SETS[audience]||SETS.client,who=esc(greet);
   const body=message.split('\n').map(p=>`<p>${esc(p)}</p>`).join('');
   data=[
-    ['01 · APPRECIATION',set.headline,`<p>Dear <b>${who}</b>,</p>${body}`,'Celebrate Our Journey'],
-    ['02 · CELEBRATION & REFLECTION',set.two[0],set.two[1],'Look Ahead'],
-    ['03 · THE YEAR AHEAD',set.three[0],set.three[1],'Reveal Our Final Wish'],
-    ['FROM ALL OF US AT TECHSPECIALIST','Merry Christmas & a Happy New Year',`<img src="assets/tcl-logo.jpg" alt="TechSpecialist logo"><p><b>${who},</b></p><p>${set.wish}</p><p>Thank you for being part of our journey.</p><p><b>With warm wishes,<br>TechSpecialist</b></p>`,null]
+    [set.headline,`<p>Dear <b>${who}</b>,</p>${body}`,'Celebrate our journey'],
+    [set.two[0],set.two[1],'Look ahead'],
+    [set.three[0],set.three[1],'Reveal our final wish'],
+    ['Merry Christmas & a Happy New Year',`<p><b>${who},</b></p><p>${set.wish}</p><p>Thank you for being part of our journey.</p><p>With warm wishes,</p><p class="sign">TechSpecialist</p>`,null]
   ];
   document.querySelectorAll('.person').forEach(e=>e.textContent=name);
   $('heroName').textContent=name;
@@ -61,35 +61,74 @@ async function load(){
 
 // Tighten the card only when its text would not fit the screen
 function fit(){
-  const card=cards.firstElementChild;
+  const card=cards.querySelector('.card');
   if(!card)return;
   card.classList.remove('dense');
   card.classList.toggle('dense',card.scrollHeight>card.clientHeight+1);
 }
 addEventListener('resize',fit);
 
-function draw(){
-  const d=data[i];
-  cards.innerHTML=`<article class="card ${i===3?'final':''}"><div class="num">${d[0]}</div><h2>${d[1]}</h2>${d[2]}<div class="controls">${i?'<button class="nav" id="back" type="button">← Back</button>':'<span></span>'}${i<3?`<button class="nav primary" id="next" type="button">${d[3]} →</button>`:'<button class="nav primary" id="replay" type="button">↻ Experience Again</button>'}</div></article>`;
-  $('back')?.addEventListener('click',()=>{i--;draw()});
-  $('next')?.addEventListener('click',()=>{i++;draw()});
+function draw(from){
+  const [title,body,next]=data[i],last=i===data.length-1;
+  const art=last
+    ?'<img class="seal-stamp" src="assets/tcl-logo.jpg" alt="TechSpecialist logo">'
+    :'<div class="stamp" aria-hidden="true"><img src="assets/tcl-logo.jpg" alt=""></div><div class="postmark" aria-hidden="true">Dec<br>2026</div>';
+  cards.innerHTML=`<div class="deck">${'<div class="under"></div>'.repeat(Math.min(2,data.length-1-i))}
+    <article class="card ${last?'final':''}">${art}<h2>${title}</h2>${body}
+      <div class="controls">${i?'<button class="nav" id="back" type="button">Back</button>':''}
+        <span class="pages">${i+1} of ${data.length}</span>
+        <button class="nav primary" id="${last?'replay':'next'}" type="button">${last?'Experience again':next}</button>
+      </div>
+    </article></div>`;
+  $('back')?.addEventListener('click',()=>turn(-1));
+  $('next')?.addEventListener('click',()=>turn(1));
   $('replay')?.addEventListener('click',reset);
   ($('next')||$('replay')).focus({preventScroll:true});
   fit();
+  if(!effects.still){
+    cards.querySelector('.card').animate(
+      [{opacity:0,transform:from<0?'translateX(-70%) rotate(-9deg)':'translateY(26px) scale(.94)'},{opacity:1,transform:'none'}],
+      {duration:480,easing:'cubic-bezier(.2,.9,.25,1.15)'});
+  }
+  if(last)setTimeout(()=>effects.burst(innerWidth/2,innerHeight*.45,160),450);
 }
 
-function open(){
+// Going forward, the top page is lifted off the stack
+async function turn(step){
+  if(turning)return;
+  turning=true;
+  if(step>0&&!effects.still){
+    await cards.querySelector('.card').animate(
+      [{opacity:1,transform:'none'},{opacity:0,transform:'translateX(-75%) rotate(-10deg)'}],
+      {duration:300,easing:'ease-in',fill:'forwards'}).finished;
+  }
+  i+=step;
+  draw(step);
+  turning=false;
+}
+
+const wait=ms=>new Promise(r=>setTimeout(r,effects.still?0:ms));
+
+async function open(){
   if(opening)return;
   opening=true;
   env.classList.add('opened');
-  setTimeout(()=>{intro.classList.add('hide');app.classList.add('reading');draw()},1200);
+  await wait(650);
+  const box=env.getBoundingClientRect();
+  effects.burst(box.left+box.width/2,box.top+box.height*.3);
+  await wait(800);
+  intro.classList.add('leaving');
+  await wait(300);
+  intro.classList.add('hide');
+  app.classList.add('reading');
+  draw();
 }
 
 function reset(){
   i=0;opening=false;
   cards.innerHTML='';
   app.classList.remove('reading');
-  intro.classList.remove('hide');
+  intro.classList.remove('hide','leaving');
   env.classList.remove('opened');
   seal.focus({preventScroll:true});
 }

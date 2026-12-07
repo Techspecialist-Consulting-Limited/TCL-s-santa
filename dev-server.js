@@ -14,7 +14,7 @@ process.env.KV_REST_API_URL = `http://127.0.0.1:${PORT}/_db`;
 process.env.KV_REST_API_TOKEN = 'local';
 const greetings = require('./api/greetings.js');
 
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.jpg': 'image/jpeg' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.jpg': 'image/jpeg', '.woff2': 'font/woff2' };
 
 http.createServer((req, res) => {
   const url = new URL(req.url, ORIGIN);
