@@ -4,82 +4,279 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Create a greeting · TechSpecialist</title>
+<title>TCL Wrapped 2026: greetings</title>
+<link rel="icon" href="assets/tcl-logo.jpg">
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="create.css">
 </head>
 <body>
-<header>
-  <img src="assets/tcl-logo.jpg" alt="TechSpecialist logo">
-  <h1>Create a greeting</h1>
+<header class="bar">
+  <img src="assets/tcl-logo.jpg" alt="TechSpecialist" width="36" height="36">
+  <h1>TCL Wrapped 2026</h1>
+  <nav id="tabs" aria-label="Sections" hidden>
+    <button type="button" data-tab="create" aria-current="page">Create greetings</button>
+    <button type="button" data-tab="settings">Campaign settings <em id="settingsBadge" hidden></em></button>
+    <button type="button" data-tab="history">Greeting history</button>
+  </nav>
 </header>
 
 <main>
-  <form id="gate" class="panel narrow">
+  <form id="gate" class="panel gate">
     <label for="passcode">Team passcode</label>
     <input id="passcode" type="password" autocomplete="current-password" required>
     <button class="primary">Unlock</button>
     <p class="error" id="gateError" role="alert"></p>
   </form>
 
-  <div id="tool" hidden>
-    <nav class="modes" aria-label="How many greetings">
+  <!-- Create greetings -->
+  <div id="tab-create" class="tab" hidden>
+    <div class="switch" role="group" aria-label="How many greetings">
       <button type="button" id="modeOne" aria-pressed="true">One greeting</button>
       <button type="button" id="modeMany" aria-pressed="false">Many at once</button>
-    </nav>
+    </div>
 
-    <section class="panel" id="one">
-      <form id="oneForm">
-        <fieldset>
-          <legend>Who is it for?</legend>
-          <label class="choice"><input type="radio" name="audience" value="staff" checked><span><b>Staff</b>With Our Appreciation</span></label>
-          <label class="choice"><input type="radio" name="audience" value="client"><span><b>Client / Partner</b>Thank You for Your Partnership</span></label>
-        </fieldset>
+    <div id="one" class="split">
+      <div class="panel">
+        <form id="oneForm">
+          <fieldset class="choices">
+            <legend>Who is it for?</legend>
+            <label><input type="radio" name="audience" value="staff" checked><span><b>Staff</b><small data-headline="staff"></small></span></label>
+            <label><input type="radio" name="audience" value="client"><span><b>Client</b><small data-headline="client"></small></span></label>
+            <label><input type="radio" name="audience" value="partner"><span><b>Partner</b><small data-headline="partner"></small></span></label>
+          </fieldset>
 
-        <label for="name">Name of the person or organisation</label>
-        <input id="name" maxlength="60" required autocomplete="off">
+          <label for="name">Name of the person or organisation</label>
+          <input id="name" maxlength="60" required autocomplete="off">
 
-        <label for="message">Message on the first card</label>
-        <textarea id="message" rows="6" maxlength="350" required aria-describedby="count"></textarea>
-        <p class="meta" id="count"></p>
+          <label for="headline">Headline <span>(leave empty for the standard one)</span></label>
+          <input id="headline" maxlength="50" autocomplete="off">
 
-        <label for="email">Their email <span>(optional, not saved on the server)</span></label>
-        <input id="email" type="email" autocomplete="off">
+          <label for="message">Message</label>
+          <textarea id="message" rows="5" maxlength="350" aria-describedby="count"></textarea>
+          <div class="under"><p class="meta" id="count"></p><button type="button" class="link" id="reset">Use the standard message</button></div>
 
-        <button class="primary">Create link</button>
-        <p class="error" id="oneError" role="alert"></p>
-      </form>
+          <label for="email">Their email <span>(optional, only used for the draft)</span></label>
+          <input id="email" type="email" autocomplete="off">
 
-      <div class="result" id="result" hidden>
-        <h2 id="resultTitle" tabindex="-1">Link ready</h2>
-        <input id="link" readonly aria-label="Greeting link">
-        <div class="actions">
-          <button type="button" id="copy" class="primary">Copy link</button>
-          <a id="preview" class="button" target="_blank" rel="noopener">Preview</a>
-          <a id="mail" class="button">Open in email</a>
+          <div class="actions">
+            <button class="primary">Create link</button>
+            <button type="button" id="previewOne" class="narrow-only">Preview</button>
+          </div>
+          <p class="error" id="oneError" role="alert"></p>
+        </form>
+
+        <div class="result" id="result" hidden>
+          <h2 id="resultTitle" tabindex="-1">Link ready</h2>
+          <input id="link" readonly aria-label="Greeting link">
+          <div class="actions">
+            <button type="button" id="copy" class="primary">Copy link</button>
+            <a id="mail" class="button">Open email draft</a>
+            <a id="open" class="button" target="_blank" rel="noopener">Open the greeting</a>
+          </div>
         </div>
       </div>
-    </section>
 
-    <section class="panel" id="many" hidden>
-      <label for="rows">Paste rows from Excel: name, email, audience, message</label>
-      <p class="meta">Audience is <b>staff</b> or <b>client</b> (partner also works). Leave the message empty to use the standard one.</p>
-      <textarea id="rows" rows="8" placeholder="Ada Obi&#9;ada@example.com&#9;staff&#10;Acme Ltd&#9;info@example.com&#9;client"></textarea>
+      <aside class="live" aria-label="Live preview">
+        <h2 class="sr-only">Live preview</h2>
+        <div id="livePreview"></div>
+      </aside>
+    </div>
+
+    <div id="many" class="panel" hidden>
+      <h2>Create many greetings</h2>
+      <p class="meta">Columns, in this order: <b>name, email, audience, message, headline</b>. Name and audience (staff, client or partner) are required. An empty message or headline uses the standard one.</p>
+      <div class="actions">
+        <button type="button" id="template">Download template</button>
+        <label class="button file">Import CSV file<input type="file" id="csvFile" accept=".csv,.tsv,.txt,text/csv"></label>
+      </div>
+      <label for="rows">Or paste rows from Excel</label>
+      <textarea id="rows" rows="5" placeholder="Ada Obi&#9;ada@example.com&#9;staff"></textarea>
       <p class="meta" id="summary" role="status"></p>
-      <div class="tablewrap"><table id="table" hidden><thead><tr><th>Name</th><th>Email</th><th>Audience</th><th>Result</th></tr></thead><tbody></tbody></table></div>
+      <ul class="rows" id="rowList"></ul>
       <div class="actions">
         <button type="button" id="createMany" class="primary" disabled>Create links</button>
-        <button type="button" id="download" hidden>Download CSV for mail merge</button>
+        <button type="button" id="download" hidden>Download CSV with links</button>
       </div>
       <p class="error" id="manyError" role="alert"></p>
-    </section>
+    </div>
+  </div>
 
-    <section class="panel" id="recentPanel" hidden>
-      <div class="head"><h2>Recent links on this computer</h2><button type="button" id="clear">Clear list</button></div>
-      <ul id="recent"></ul>
+  <!-- Campaign settings -->
+  <div id="tab-settings" class="tab" hidden>
+    <div class="publish panel">
+      <p id="draftState" role="status"></p>
+      <div class="actions">
+        <button type="button" id="previewDraft" class="narrow-only">Preview draft</button>
+        <button type="button" id="saveDraft">Save draft</button>
+        <button type="button" id="discard">Discard draft</button>
+        <button type="button" id="publish" class="accent">Publish</button>
+      </div>
+      <p class="error" id="settingsError" role="alert"></p>
+    </div>
+
+    <div class="switch screens" role="group" aria-label="Screen to edit">
+      <button type="button" data-screen="1" aria-pressed="true">Opening</button>
+      <button type="button" data-screen="2" aria-pressed="false">Appreciation</button>
+      <button type="button" data-screen="3" aria-pressed="false">Our year</button>
+      <button type="button" data-screen="4" aria-pressed="false">Finale</button>
+    </div>
+
+    <div class="split">
+      <form id="contentForm">
+        <section class="panel" data-panel="1" aria-label="Opening">
+          <h2>Opening</h2>
+          <div class="pair">
+            <div><label for="f-opening-title">Title</label><input id="f-opening-title" data-field="opening.title" maxlength="30"></div>
+            <div><label for="f-opening-year">Year</label><input id="f-opening-year" data-field="opening.year" maxlength="4" inputmode="numeric"></div>
+          </div>
+          <label for="f-opening-tagline">Supporting line</label><input id="f-opening-tagline" data-field="opening.tagline" maxlength="100">
+        </section>
+
+        <section class="panel" data-panel="2" aria-label="Appreciation" hidden>
+          <h2>Appreciation</h2>
+          <p class="meta">Changes apply to greetings created from now on. Greetings already made keep their own message.</p>
+          <div class="switch" role="group" aria-label="Audience to edit">
+            <button type="button" data-pick="staff" aria-pressed="true">Staff</button>
+            <button type="button" data-pick="client" aria-pressed="false">Clients</button>
+            <button type="button" data-pick="partner" aria-pressed="false">Partners</button>
+          </div>
+          <div data-audience="staff">
+            <label for="f-s-h">Staff headline</label><input id="f-s-h" data-field="audiences.staff.headline" maxlength="50">
+            <label for="f-s-m">Staff message <span>(a new line starts a new paragraph)</span></label><textarea id="f-s-m" data-field="audiences.staff.message" maxlength="350" rows="7"></textarea>
+          </div>
+          <div data-audience="client" hidden>
+            <label for="f-c-h">Client headline</label><input id="f-c-h" data-field="audiences.client.headline" maxlength="50">
+            <label for="f-c-m">Client message <span>(a new line starts a new paragraph)</span></label><textarea id="f-c-m" data-field="audiences.client.message" maxlength="350" rows="7"></textarea>
+          </div>
+          <div data-audience="partner" hidden>
+            <label for="f-p-h">Partner headline</label><input id="f-p-h" data-field="audiences.partner.headline" maxlength="50">
+            <label for="f-p-m">Partner message <span>(a new line starts a new paragraph)</span></label><textarea id="f-p-m" data-field="audiences.partner.message" maxlength="350" rows="7"></textarea>
+          </div>
+        </section>
+
+        <section class="panel" data-panel="3" aria-label="Our year" hidden>
+          <h2>Our year</h2>
+          <label for="f-r-h">Headline</label><input id="f-r-h" data-field="reflection.headline" maxlength="60">
+          <label for="f-r-t">Supporting line</label><input id="f-r-t" data-field="reflection.text" maxlength="140">
+
+          <h3>Photographs</h3>
+          <p class="meta">Use real TCL photographs approved for staff, clients and partners to see. With none, a graphic is shown.</p>
+          <p class="warn" id="storageWarn" hidden></p>
+          <label class="drop" id="drop">
+            <input type="file" id="photoInput" accept="image/jpeg,image/png,image/webp" multiple>
+            <b>Choose photographs</b> or drop them here
+            <span>JPEG, PNG or WebP, up to 25 MB each</span>
+          </label>
+          <ul id="uploads" class="uploads" aria-live="polite"></ul>
+          <p class="meta" id="photoCount" role="status"></p>
+          <ol id="photoList" class="photos"></ol>
+        </section>
+
+        <section class="panel" data-panel="4" aria-label="Finale" hidden>
+          <h2>Finale</h2>
+          <label for="f-e-h">Headline</label><input id="f-e-h" data-field="closing.headline" maxlength="50">
+          <div class="pair">
+            <div><label for="f-e-g">Holiday greeting</label><input id="f-e-g" data-field="closing.greeting" maxlength="60"></div>
+            <div><label for="f-e-y">New year</label><input id="f-e-y" data-field="closing.year" maxlength="4" inputmode="numeric"></div>
+          </div>
+          <label for="f-e-w">New Year message <span>(a new line starts a new paragraph)</span></label><textarea id="f-e-w" data-field="closing.wish" maxlength="240" rows="5"></textarea>
+          <div class="pair">
+            <div><label for="f-e-s">Sign-off</label><input id="f-e-s" data-field="closing.signoff" maxlength="40"></div>
+            <div><label for="f-e-f">From</label><input id="f-e-f" data-field="closing.from" maxlength="60"></div>
+          </div>
+        </section>
+      </form>
+
+      <aside class="live" aria-label="Preview of the draft">
+        <div id="settingsPreview"></div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Greeting history -->
+  <div id="tab-history" class="tab" hidden>
+    <section class="panel">
+      <div class="filters">
+        <div><label for="search">Search by name</label><input id="search" type="search"></div>
+        <div><label for="filter">Audience</label>
+          <select id="filter"><option value="">Everyone</option><option value="staff">Staff</option><option value="client">Client</option><option value="partner">Partner</option></select></div>
+        <button type="button" id="refresh">Refresh</button>
+      </div>
+      <p class="meta" id="historyCount" role="status"></p>
+      <p class="error" id="historyError" role="alert"></p>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Name</th><th>Audience</th><th>Created</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
+          <tbody id="historyRows"></tbody>
+        </table>
+      </div>
     </section>
   </div>
 </main>
+
+<dialog id="previewDialog" aria-labelledby="previewTitle">
+  <div class="dialog-head">
+    <h2 id="previewTitle">Preview</h2>
+    <button type="button" data-close>Close</button>
+  </div>
+  <div id="dialogPreview"></div>
+</dialog>
+
+<dialog id="photoDialog" aria-labelledby="photoTitle">
+  <div class="dialog-head">
+    <h2 id="photoTitle">Photograph</h2>
+    <button type="button" class="primary" data-close>Done</button>
+  </div>
+  <p class="meta" id="focalHelp">Click or drag on the picture to choose what must stay in view. With the keyboard, use the arrow keys.</p>
+  <div class="focal" id="focal">
+    <img id="focalImage" alt="" draggable="false">
+    <button type="button" id="focalDot" aria-describedby="focalHelp"></button>
+  </div>
+  <div class="crops" aria-hidden="true">
+    <figure><img alt=""><figcaption>If cropped wide</figcaption></figure>
+    <figure><img alt=""><figcaption>Square</figcaption></figure>
+    <figure><img alt=""><figcaption>Tall</figcaption></figure>
+  </div>
+  <label for="photoAlt">Description <span>(read aloud to people who cannot see it)</span></label>
+  <input id="photoAlt" maxlength="140" placeholder="What is happening in it?" autocomplete="off">
+  <p class="error" id="photoError" role="alert"></p>
+  <div class="actions">
+    <label class="button file">Replace photograph<input type="file" id="replaceFile" accept="image/jpeg,image/png,image/webp"></label>
+    <button type="button" id="removePhoto">Remove</button>
+  </div>
+</dialog>
+
+<dialog id="editDialog" aria-labelledby="editTitle">
+  <form id="editForm" method="dialog">
+    <h2 id="editTitle">Edit greeting</h2>
+    <p class="meta">The link stays the same.</p>
+    <label for="eName">Name</label><input id="eName" maxlength="60" required>
+    <label for="eAudience">Audience</label>
+    <select id="eAudience"><option value="staff">Staff</option><option value="client">Client</option><option value="partner">Partner</option></select>
+    <label for="eHeadline">Headline <span>(empty for the standard one)</span></label><input id="eHeadline" maxlength="50">
+    <label for="eMessage">Message</label><textarea id="eMessage" rows="5" maxlength="350"></textarea>
+    <p class="error" id="editError" role="alert"></p>
+    <div class="actions">
+      <button class="primary" id="eSave">Save changes</button>
+      <button type="button" data-close>Cancel</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="confirmDialog" aria-labelledby="confirmText">
+  <form method="dialog">
+    <p id="confirmText"></p>
+    <div class="actions">
+      <button value="yes" id="confirmYes" class="accent">Yes</button>
+      <button value="no" autofocus>Cancel</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="campaign-defaults.js"></script>
 <script src="create.js"></script>
+<script src="bulk.js"></script>
+<script src="settings.js"></script>
+<script src="history.js"></script>
 </body>
 </html>

@@ -4,46 +4,195 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b3a32">
-<title>TechSpecialist Season's Greetings</title>
+<meta name="theme-color" content="#10264a">
+<title>TCL Wrapped 2026</title>
+<link rel="icon" href="assets/tcl-logo.jpg">
+<link rel="preload" href="assets/fonts/bricolage-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/tcl-logo.jpg" as="image">
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="styles.css">
+<noscript><style>body.booting #story { visibility: visible } </style></noscript>
 </head>
-<body>
-<main id="app" class="loading">
-  <canvas id="snow" aria-hidden="true"></canvas>
-  <div class="lights" id="lights" aria-hidden="true">
-    <svg viewBox="0 0 100 20" preserveAspectRatio="none"><path d="M0 2 Q12.5 22 25 4 T50 4 T75 4 T100 2"/></svg>
+<body class="booting">
+<!-- Artwork shared by the scenes. Kept rendered (not display:none) so its gradients work everywhere. -->
+<svg class="defs" width="0" height="0" aria-hidden="true">
+  <defs>
+    <linearGradient id="silkBlue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8db8ff"/><stop offset=".28" stop-color="#3c80ef"/><stop offset=".62" stop-color="#2154b4"/><stop offset="1" stop-color="#16356f"/></linearGradient>
+    <linearGradient id="silkOrange" x1="1" y1="1" x2="0" y2="0"><stop stop-color="#ffc27a"/><stop offset=".25" stop-color="#f26622"/><stop offset=".65" stop-color="#c2461a"/><stop offset="1" stop-color="#6d2a2c"/></linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".65"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff3c4"/><stop offset=".3" stop-color="#ffd166"/><stop offset=".55" stop-color="#c8891c"/><stop offset=".75" stop-color="#ffdc82"/><stop offset="1" stop-color="#a86d10"/></linearGradient>
+    <linearGradient id="goldLine" x1="0" x2="1"><stop stop-color="#ffd166" stop-opacity="0"/><stop offset=".5" stop-color="#ffe29a"/><stop offset="1" stop-color="#ffd166" stop-opacity="0"/></linearGradient>
+    <linearGradient id="foldSide" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#cfd9ea"/><stop offset=".5" stop-color="#eef2f9"/><stop offset="1" stop-color="#cfd9ea"/></linearGradient>
+    <linearGradient id="foldBottom" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffffff"/><stop offset=".55" stop-color="#f4f6fa"/><stop offset="1" stop-color="#dbe3f1"/></linearGradient>
+    <linearGradient id="washBlue" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#1f5ccc"/><stop offset=".6" stop-color="#4d8ff5"/><stop offset="1" stop-color="#a9cbff"/></linearGradient>
+    <linearGradient id="washOrange" x1="1" y1="1" x2="0" y2="0"><stop stop-color="#d9480c"/><stop offset=".55" stop-color="#f6762f"/><stop offset="1" stop-color="#ffc58a"/></linearGradient>
+    <symbol id="pocketArt" viewBox="0 0 400 250" preserveAspectRatio="none">
+      <path fill="url(#foldSide)" d="M0 6 200 140 400 6V236a14 14 0 0 1-14 14H14A14 14 0 0 1 0 236Z"/>
+      <path fill="url(#washBlue)" opacity=".95" d="M0 92C40 120 52 150 76 176s40 44 48 74H14A14 14 0 0 1 0 236Z"/>
+      <path fill="#9cc2ff" opacity=".55" d="M0 150c34 14 50 62 100 100H14A14 14 0 0 1 0 236Z"/>
+      <path fill="url(#washOrange)" opacity=".95" d="M400 92c-40 28-52 58-76 84s-40 44-48 74h110a14 14 0 0 0 14-14Z"/>
+      <path fill="#ffc48b" opacity=".55" d="M400 150c-34 14-50 62-100 100h86a14 14 0 0 0 14-14Z"/>
+      <path fill="#10264a" opacity=".12" d="M2 244 168 112q32-24 64 0l166 132-6 4-168-122q-24-16-48 0L8 248Z"/>
+      <path fill="url(#foldBottom)" d="M6 248 172 118q28-20 56 0l166 130q-4 2-10 2H16q-6 0-10-2Z"/>
+      <path fill="none" stroke="#fff" stroke-width="2" d="M6 248 172 118q28-20 56 0l166 130"/>
+    </symbol>
+    <symbol id="medal" viewBox="0 0 120 150">
+      <path fill="url(#gold)" d="m36 82-16 62 22-12 14 18 10-60ZM84 82l16 62-22-12-14 18-10-60Z"/>
+      <path fill="url(#gold)" d="M60 4l10 8 13-3 6 11 13 4v13l10 9-5 12 5 12-10 9v13l-13 4-6 11-13-3-10 8-10-8-13 3-6-11-13-4V69L8 60l5-12-5-12 10-9V14l13-4 6-11" transform="translate(0 4)"/>
+      <circle cx="60" cy="58" r="43" fill="#fff"/>
+      <circle cx="60" cy="58" r="43" fill="none" stroke="#c8891c" stroke-width="2"/>
+      <image href="assets/tcl-logo.jpg" x="22" y="20" width="76" height="76" style="clip-path: circle(50%)"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="backdrop" id="backdrop" data-scene="1" aria-hidden="true">
+  <div class="light l1"></div><div class="light l2"></div><div class="light l3"></div><div class="light l4"></div>
+  <div class="rays"></div>
+  <div class="ribbon blue">
+    <svg viewBox="0 0 400 400" preserveAspectRatio="none">
+      <path class="layer a" fill="url(#silkBlue)" opacity=".45" d="M0 0H318C236 46 262 148 168 198 86 241 78 330 0 392Z"/>
+      <path class="layer b" fill="url(#silkBlue)" d="M0 0H262C186 62 222 128 134 176 62 216 46 270 0 318Z"/>
+      <path class="layer c" fill="url(#sheen)" opacity=".5" d="M262 0C186 62 222 128 134 176 62 216 46 270 0 318V290C42 250 58 200 126 164 208 120 176 56 236 0Z"/>
+      <path class="layer d" fill="none" stroke="url(#goldLine)" stroke-width="1.4" d="M340 0C246 62 280 156 178 210 96 254 92 336 0 410"/>
+    </svg>
   </div>
+  <div class="ribbon orange">
+    <svg viewBox="0 0 400 400" preserveAspectRatio="none">
+      <path class="layer a" fill="url(#silkOrange)" opacity=".45" d="M400 400H70C162 352 142 262 236 218c86-41 92-132 164-192Z"/>
+      <path class="layer b" fill="url(#silkOrange)" d="M400 400H128C208 340 184 280 268 238c70-36 90-90 132-134Z"/>
+      <path class="layer c" fill="url(#sheen)" opacity=".45" d="M128 400C208 340 184 280 268 238c70-36 90-90 132-134v28c-40 46-58 92-124 126-82 42-60 100-122 142Z"/>
+      <path class="layer d" fill="none" stroke="url(#goldLine)" stroke-width="1.4" d="M48 400c102-62 78-152 178-200 92-46 98-138 174-190"/>
+    </svg>
+  </div>
+  <canvas id="dust"></canvas>
+  <div class="grain"></div>
+</div>
 
-  <section class="stage">
-    <header class="top">
-      <img class="logo" src="assets/tcl-logo.jpg" alt="">
-      <span class="brand">TechSpecialist</span>
-    </header>
+<ol class="progress" id="progress" hidden aria-hidden="true"><li></li><li></li><li></li><li></li></ol>
+<p class="sr-only" id="announce" role="status"></p>
 
-    <section id="intro">
-      <h1>A special greeting for <span id="heroName">You</span></h1>
-      <p class="lede">As another remarkable year draws to a close, we have created something special for you.</p>
-      <div class="envwrap">
-        <div class="env" id="env">
-          <div class="env-back"></div>
-          <div class="note" aria-hidden="true"><span>Season's greetings</span></div>
-          <div class="pocket"></div>
-          <p class="address">For <span class="person">You</span></p>
-          <div class="flap"></div>
-          <button class="seal" id="seal" type="button" aria-label="Open your greeting" disabled><img src="assets/tcl-logo.jpg" alt=""></button>
-          <span class="hand" aria-hidden="true">👈</span>
-        </div>
+<main id="story">
+  <section class="scene s1" data-n="1" aria-labelledby="h1">
+    <div class="compose">
+      <div class="s1-type">
+        <h1 id="h1" tabindex="-1">
+          <span class="title"><span id="title">TCL Wrapped</span></span>
+          <span class="sr-only" id="yearText">2026</span>
+          <span class="year-stage" id="yearStage" aria-hidden="true"></span>
+        </h1>
+        <svg class="swoosh" id="swoosh" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path fill="url(#gold)" d="M2 20C70 6 190 2 298 6 190 9 90 14 2 20Z"/></svg>
+        <p class="tagline wait" id="tagline"></p>
       </div>
-      <p class="hint" id="hint" role="status">Preparing your greeting…</p>
-    </section>
-
-    <section id="cards" aria-live="polite"></section>
+      <div class="s1-open">
+        <div class="envelope wait" id="envelope">
+          <div class="env-shadow"></div>
+          <div class="tilt" id="tilt">
+            <div class="env-back"></div>
+            <div class="peek" id="peek">
+              <p class="peek-line">A special greeting for</p>
+              <p class="peek-name" id="peekName">our friend</p>
+              <span class="peek-rule"></span>
+            </div>
+            <svg class="env-front" id="envFront" aria-hidden="true"><use href="#pocketArt" width="100%" height="100%"/></svg>
+            <div class="flap" id="flap"><i class="out"></i><i class="in"></i></div>
+            <div class="seal" id="seal"><svg viewBox="0 0 120 150" role="img" aria-label="TechSpecialist"><use href="#medal"/></svg></div>
+          </div>
+        </div>
+        <button class="btn wait" id="open" type="button" disabled>Open your greeting<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+      </div>
+    </div>
   </section>
-  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <section class="scene s2" data-n="2" aria-labelledby="h2" hidden>
+    <div class="compose">
+      <article class="letter" id="letter">
+        <div class="paper" id="paper"></div>
+        <div class="letter-head">
+          <h2 class="headline" id="h2" tabindex="-1"></h2>
+          <svg class="rule" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path fill="url(#gold)" d="M2 14C80 6 210 4 298 12 210 9 90 11 2 14Z"/></svg>
+        </div>
+        <div class="letter-body">
+          <p class="dear"><span id="salute">Dear</span> <span class="who" id="who"></span></p>
+          <div class="message" id="message"></div>
+        </div>
+        <div class="pocket" id="pocket" aria-hidden="true">
+          <svg class="pocket-art"><use href="#pocketArt" width="100%" height="100%"/></svg>
+          <svg class="pocket-seal" viewBox="0 0 120 150"><use href="#medal"/></svg>
+        </div>
+      </article>
+    </div>
+    <div class="controls">
+      <button class="btn" type="button" data-go="3">Continue<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+      <button class="back" type="button" data-go="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>Back</button>
+    </div>
+  </section>
+
+  <section class="scene s3" data-n="3" aria-labelledby="h3" hidden>
+    <div class="compose">
+      <div class="s3-type">
+        <h2 class="headline flare" id="h3" tabindex="-1"></h2>
+        <p class="sub" id="sub"></p>
+      </div>
+      <div class="gallery" id="gallery"></div>
+    </div>
+    <div class="controls">
+      <button class="btn" type="button" data-go="4">See what’s next<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+      <button class="back" type="button" data-go="2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>Back</button>
+    </div>
+  </section>
+
+  <section class="scene s4" data-n="4" aria-labelledby="h4" hidden>
+    <div class="compose" id="finale">
+      <h2 class="headline flare" id="h4" tabindex="-1"></h2>
+      <div class="gift" id="gift">
+        <svg class="bow" id="bow" viewBox="0 0 320 130" aria-hidden="true">
+          <path fill="url(#gold)" d="M158 62C132 16 66-12 34 10 4 32 36 84 96 88c30 2 52-10 62-26ZM162 62c26-46 92-74 124-52 30 22-2 74-62 78-30 2-52-10-62-26Z"/>
+          <path fill="#8a5708" opacity=".6" d="M146 60C116 34 74 20 58 30s6 36 44 38c20 1 34-3 44-8ZM174 60c30-26 72-40 88-30s-6 36-44 38c-20 1-34-3-44-8Z"/>
+          <path fill="none" stroke="#fff6cf" stroke-width="3" stroke-linecap="round" opacity=".8" d="M44 22c18-14 56-6 88 20M276 22c-18-14-56-6-88 20"/>
+          <path fill="url(#gold)" d="M146 72 70 116l30-2 10 14 52-50ZM174 72l76 44-30-2-10 14-52-50Z"/>
+          <rect x="138" y="46" width="44" height="34" rx="13" fill="url(#gold)"/>
+          <path stroke="#fff6cf" stroke-width="3" stroke-linecap="round" opacity=".8" d="M148 54h22"/>
+        </svg>
+        <div class="glints" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        <p class="holiday" id="holiday"></p>
+        <svg class="rule" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path fill="url(#gold)" d="M2 14C80 6 210 4 298 12 210 9 90 11 2 14Z"/></svg>
+        <p class="wish" id="wish"></p>
+      </div>
+      <p class="signoff"><span id="signoff"></span> <strong id="from"></strong></p>
+    </div>
+    <div class="controls">
+      <button class="btn" type="button" id="replay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v5h-5"/></svg>Experience again</button>
+      <button class="back" type="button" data-go="3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>Back</button>
+    </div>
+  </section>
+
+  <section class="scene oops" hidden aria-labelledby="oopsTitle">
+    <div class="compose">
+      <img src="assets/tcl-logo.jpg" alt="TechSpecialist" width="88" height="88">
+      <h2 class="headline" id="oopsTitle" tabindex="-1"></h2>
+      <p class="sub" id="oopsText"></p>
+      <button class="btn" type="button" id="retry" hidden>Try again</button>
+    </div>
+  </section>
 </main>
+
+<div class="sweep" id="sweep" aria-hidden="true"><i></i><i></i><i></i></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<dialog id="lightbox" aria-label="Photograph">
+  <img id="bigPhoto" alt="">
+  <p id="bigCaption"></p>
+  <div class="lb-controls">
+    <button type="button" id="prevPhoto" aria-label="Previous photograph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+    <button type="button" id="closePhoto">Close</button>
+    <button type="button" id="nextPhoto" aria-label="Next photograph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+  </div>
+</dialog>
+
+<script src="campaign-defaults.js"></script>
 <script src="effects.js"></script>
+<script src="collage.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

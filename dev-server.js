@@ -1,45 +1,52 @@
-// Local testing only: node dev-server.js
-// Greetings are held in memory and disappear when you stop the server.
+// Local testing only: npm run dev
+// Greetings, settings and photos are kept in the .dev-data folder.
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const { createStore } = require('./dev-store');
 
-const PORT = 3000;
+const PORT = Number(process.env.PORT) || 3000;
 const ORIGIN = `http://localhost:${PORT}`;
 const root = path.join(__dirname, 'public');
-const store = new Map();
+const dataDir = process.env.DEV_DATA_DIR || path.join(__dirname, '.dev-data');
+const uploads = path.join(dataDir, 'uploads');
+fs.mkdirSync(uploads, { recursive: true });
+const store = createStore(path.join(dataDir, 'store.json'));
 
 process.env.CREATE_PASSCODE = 'test';
 process.env.KV_REST_API_URL = `http://127.0.0.1:${PORT}/_db`;
 process.env.KV_REST_API_TOKEN = 'local';
-const greetings = require('./api/greetings.js');
+process.env.LOCAL_UPLOAD_DIR = uploads;
+const API = { '/api/greetings': require('./api/greetings.js'), '/api/admin': require('./api/admin.js') };
 
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.jpg': 'image/jpeg', '.woff2': 'font/woff2' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2' };
+
+function sendFile(res, base, name) {
+  const file = path.join(base, name);
+  if (!file.startsWith(base + path.sep)) return res.writeHead(404).end('Not found');
+  fs.readFile(file, (err, data) => {
+    if (err) return res.writeHead(404).end('Not found');
+    res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' });
+    res.end(data);
+  });
+}
 
 http.createServer((req, res) => {
   const url = new URL(req.url, ORIGIN);
-  let body = '';
-  req.on('data', chunk => (body += chunk));
+  const chunks = [];
+  req.on('data', chunk => chunks.push(chunk));
   req.on('end', () => {
-    if (url.pathname === '/_db/pipeline') {
-      const results = JSON.parse(body).map(([command, key, value]) =>
-        ({ result: command === 'SET' ? (store.set(key, value), 'OK') : store.get(key) ?? null }));
-      return res.end(JSON.stringify(results));
-    }
-    if (url.pathname === '/api/greetings') {
+    const body = Buffer.concat(chunks).toString();
+    if (url.pathname === '/_db/pipeline') return res.end(JSON.stringify(store.pipeline(JSON.parse(body))));
+    if (API[url.pathname]) {
       req.query = Object.fromEntries(url.searchParams);
-      try { req.body = body ? JSON.parse(body) : undefined; } catch { req.body = undefined; }
+      try { req.body = body ? JSON.parse(body) : {}; } catch { req.body = {}; }
       res.status = code => ((res.statusCode = code), res);
       res.json = data => { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(data)); };
-      return greetings(req, res);
+      return API[url.pathname](req, res);
     }
+    if (url.pathname.startsWith('/uploads/')) return sendFile(res, uploads, url.pathname.slice('/uploads/'.length));
     const name = url.pathname === '/' ? 'index.html' : url.pathname === '/create' ? 'create.html' : url.pathname.slice(1);
-    const file = path.join(root, name);
-    if (!file.startsWith(root + path.sep)) return res.writeHead(404).end('Not found');
-    fs.readFile(file, (err, data) => {
-      if (err) return res.writeHead(404).end('Not found');
-      res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' });
-      res.end(data);
-    });
+    sendFile(res, root, name);
   });
 }).listen(PORT, '127.0.0.1', () => console.log(`Open ${ORIGIN}/create  (passcode: test)`));
