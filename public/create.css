@@ -174,3 +174,6 @@ tbody tr:hover { background: #f6f9ff; }
 .drop { background: linear-gradient(180deg, #f8faff, #eef3fc); }
 .drop:hover { border-color: var(--blue); }
 .order { position: absolute; z-index: 1; left: 10px; top: 10px; pointer-events: none; min-width: 24px; height: 24px; border-radius: 99px; background: var(--navy); color: #fff; font-size: 12px; display: grid; place-items: center; }
+
+/* Four choices wrap on narrow phones */
+[aria-label="Who sees these photographs"] { flex-wrap: wrap; max-width: 100%; }

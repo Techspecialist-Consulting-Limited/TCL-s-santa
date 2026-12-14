@@ -52,7 +52,8 @@ function view(record, campaign) {
   const legacy = !record.v;
   const headline = record.headline
     || (legacy && record.audience === 'client' ? defaults.legacyClientHeadline : campaign.audiences[record.audience]?.headline);
-  const { opening, reflection, closing, photos } = campaign;
+  const { opening, reflection, closing } = campaign;
+  const photos = defaults.photosFor(campaign, record.audience);
   return {
     audience: record.audience, name: record.name, message: record.message, headline,
     campaign: { opening, reflection, closing, photos: photos.map(({ url, thumb, w, h, alt, focus }) => ({ url, thumb, w, h, alt, focus })) },

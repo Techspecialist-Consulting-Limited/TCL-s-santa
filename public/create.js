@@ -69,7 +69,7 @@ const Admin = (() => {
       name: greeting.name || 'Ada',
       headline: greeting.headline || defaults.headline,
       message: lines(greeting.message || '').slice(0, MAX.paragraphs).join('\n') || defaults.message,
-      campaign,
+      campaign: { ...campaign, photos: CAMPAIGN_DEFAULTS.photosFor(campaign, audience) },
     };
   }
 

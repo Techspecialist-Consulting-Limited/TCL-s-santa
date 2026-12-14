@@ -7,7 +7,7 @@ Personalised year-end greetings from TechSpecialist Consulting Limited: a four-s
 Open `https://your-site/create` and enter the team passcode.
 
 - **Create greetings.** One at a time with a live preview, or many at once by pasting from Excel or importing a CSV (`name, email, audience, message, headline`). Download the finished links as a CSV for mail merge.
-- **Campaign settings.** Edit the shared wording and photographs. **Save draft** keeps your changes private, **Preview draft** shows them, **Publish** makes them live on every link.
+- **Campaign settings.** Edit the shared wording and photographs. Under Our year, staff, clients and partners each have their own photographs; an audience with none sees an animated graphic. **Save draft** keeps your changes private, **Preview draft** shows them, **Publish** makes them live on every link.
 - **Greeting history.** Preview, copy, edit, deactivate or delete any greeting. Editing keeps the same link.
 
 A greeting keeps the message it was created with. Headlines left empty, and everything on the other screens, follow whatever is published now.

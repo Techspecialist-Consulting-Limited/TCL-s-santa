@@ -33,13 +33,15 @@
       signoff: 'With warm wishes,',
       from: 'TechSpecialist Consulting Limited',
     },
-    photos: [],
+    audiencePhotos: { staff: [], client: [], partner: [] },
   };
   // Links made before the redesign used one "Client / Partner" group and stored no headline.
   defaults.legacyClientHeadline = 'Thank you for your partnership.';
 
   // "Dear Ada Obi," reads naturally for a person. An organisation is greeted as the people in it.
   const ORGANISATION = /\b(ltd|limited|plc|llc|inc|incorporated|gmbh|company|corporation|corp|group|bank|foundation|ministry|agency|commission|council|university|institute|association|associates|consulting|services|solutions|technologies|holdings|enterprises)\b/i;
+  // Staff, clients and partners each have photographs of their own.
+  defaults.photosFor = (campaign, audience) => campaign.audiencePhotos?.[audience] || [];
   defaults.salutation = (audience, name) => (audience !== 'staff' && ORGANISATION.test(name || '')
     ? { lead: 'To our friends at', name }
     : { lead: 'Dear', name: `${name || 'friend'},` });

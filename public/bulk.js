@@ -173,12 +173,8 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
-  $('template').addEventListener('click', () => save('greeting-template.csv', [
-    COLUMNS,
-    ['Ada Obi', 'ada@example.com', 'staff', '', ''],
-    ['Acme Ltd', 'info@example.com', 'client', 'Thank you for a great year.', ''],
-    ['Globex', 'hello@example.com', 'partner', '', 'Here’s to us.'],
-  ]));
+  // Titles only, ready to be filled in. Importing reads the columns by these names.
+  $('template').addEventListener('click', () => save('greeting-template.csv', [COLUMNS]));
   $('download').addEventListener('click', () => save('greeting-links.csv', [
     ['name', 'email', 'audience', 'link'],
     ...rows.filter(r => r.link).map(r => [r.name, r.email, LABELS[r.audience], r.link]),

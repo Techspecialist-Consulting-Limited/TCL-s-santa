@@ -609,7 +609,7 @@
     name: '',
     headline: CAMPAIGN_DEFAULTS.audiences.partner.headline,
     message: 'Warm wishes from all of us at TechSpecialist as another remarkable year comes to a close.',
-    campaign,
+    campaign: { ...campaign, photos: [] },
   });
 
   function start(next) {

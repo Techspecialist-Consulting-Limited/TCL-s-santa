@@ -109,11 +109,11 @@ test('photographs: real images only, server-held addresses, order kept', async (
   assert.equal((await manage('uploadPhoto', { full: fake, thumb: fake, w: 10, h: 10 })).status, 400);
   const a = (await manage('uploadPhoto', { full: jpeg, thumb: jpeg, w: 400, h: 300 })).body.photo;
   const b = (await manage('uploadPhoto', { full: jpeg, thumb: jpeg, w: 300, h: 400 })).body.photo;
-  await manage('saveDraft', { content: { photos: [{ id: b.id, url: 'https://evil.example/x.jpg' }, { id: a.id, alt: 'Team' }] } });
+  await manage('saveDraft', { content: { audiencePhotos: { staff: [{ id: b.id, url: 'https://evil.example/x.jpg' }, { id: a.id, alt: 'Team' }] } } });
   const { published } = (await manage('publish')).body;
-  assert.deepEqual(published.photos.map(p => p.id), [b.id, a.id]);
-  assert.equal(published.photos[0].url, b.url);
-  assert.equal(published.photos[1].alt, 'Team');
+  assert.deepEqual(published.audiencePhotos.staff.map(p => p.id), [b.id, a.id]);
+  assert.equal(published.audiencePhotos.staff[0].url, b.url);
+  assert.equal(published.audiencePhotos.staff[1].alt, 'Team');
 });
 
 test('collage cells stay inside the box for any count and shape', () => {
@@ -149,4 +149,28 @@ test('the campaign wording is complete, with the new year kept separately', asyn
   assert.equal(published.closing.wish.split('\n').length, 2);
   assert.ok(published.closing.wish.endsWith('year ahead.'), 'the New Year message is not cut short');
   assert.equal(published.reflection.headline, 'A year worth celebrating.');
+});
+
+test('each audience sees its own photographs and nobody else\'s', async () => {
+  const jpeg = Buffer.from('ffd8ffe000104a46494600010100', 'hex').toString('base64');
+  const add = async () => (await manage('uploadPhoto', { full: jpeg, thumb: jpeg, w: 900, h: 600 })).body.photo;
+  const [staff, client] = [await add(), await add()];
+  await manage('saveDraft', { content: { audiencePhotos: { staff: [staff], client: [client] } } });
+  await manage('publish');
+
+  const { ids } = (await make(['staff', 'client', 'partner'].map(audience => ({ audience, name: 'Ada' })))).body;
+  const seen = async id => (await read(id)).body.campaign.photos.map(p => p.url);
+  assert.deepEqual(await seen(ids[0]), [staff.url]);
+  assert.deepEqual(await seen(ids[1]), [client.url]);
+  assert.deepEqual(await seen(ids[2]), []);
+  // Publishing must not treat an audience's photographs as unused.
+  assert.equal(store.pipeline([['SMEMBERS', 'photos']])[0].result.length, 2);
+});
+
+test('photographs published for everybody carry over to each audience', async () => {
+  const jpeg = Buffer.from('ffd8ffe000104a46494600010100', 'hex').toString('base64');
+  const { photo } = (await manage('uploadPhoto', { full: jpeg, thumb: jpeg, w: 900, h: 600 })).body;
+  store.pipeline([['SET', 'campaign:published', JSON.stringify({ content: { photos: [photo] }, version: 1 })]]);
+  const { ids } = (await make(['staff', 'client'].map(audience => ({ audience, name: 'Ada' })))).body;
+  for (const id of ids) assert.equal((await read(id)).body.campaign.photos[0].url, photo.url);
 });

@@ -160,6 +160,12 @@
           <label for="f-r-t">Supporting line</label><input id="f-r-t" data-field="reflection.text" maxlength="140">
 
           <h3>Photographs</h3>
+          <div class="switch" role="group" aria-label="Who sees these photographs">
+            <button type="button" data-group="staff" aria-pressed="true">Staff</button>
+            <button type="button" data-group="client" aria-pressed="false">Clients</button>
+            <button type="button" data-group="partner" aria-pressed="false">Partners</button>
+          </div>
+          <p class="meta">Staff, clients and partners each see their own photographs. Choose who they are for, then add them.</p>
           <p class="meta">Use real TCL photographs approved for staff, clients and partners to see. With none, a graphic is shown.</p>
           <p class="warn" id="storageWarn" hidden></p>
           <label class="drop" id="drop">

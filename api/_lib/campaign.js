@@ -31,7 +31,10 @@ function complete(saved) {
       out.audiences[audience][field] = text(saved?.audiences?.[audience]?.[field], max) || fallback[field];
     }
   }
-  out.photos = Array.isArray(saved?.photos) ? saved.photos : [];
+  // Content saved when there was one list for everybody gives that list to each audience.
+  const sets = saved?.audiencePhotos ?? Object.fromEntries(Object.keys(defaults.audiences).map(a => [a, saved?.photos]));
+  out.audiencePhotos = Object.fromEntries(Object.keys(defaults.audiences)
+    .map(a => [a, Array.isArray(sets[a]) ? sets[a] : []]));
   return out;
 }
 
@@ -71,7 +74,9 @@ async function withPhotoRecords(photos) {
 
 async function saveDraft(input) {
   const content = complete(input);
-  content.photos = await withPhotoRecords(input?.photos);
+  for (const audience of Object.keys(content.audiencePhotos)) {
+    content.audiencePhotos[audience] = await withPhotoRecords(input?.audiencePhotos?.[audience]);
+  }
   await one('SET', 'campaign:draft', JSON.stringify(content));
   return content;
 }
@@ -92,7 +97,7 @@ async function discard() {
 
 // After publishing, files that neither copy refers to can be deleted.
 async function removeUnusedPhotos(content) {
-  const used = new Set(content.photos.map(p => p.id));
+  const used = new Set(Object.values(content.audiencePhotos).flat().map(p => p.id));
   const all = await one('SMEMBERS', 'photos');
   const dayAgo = Date.now() - 24 * 60 * 60 * 1000;
   for (const id of all.filter(id => !used.has(id))) {

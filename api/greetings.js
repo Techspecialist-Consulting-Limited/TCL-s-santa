@@ -11,8 +11,9 @@ module.exports = handler({
   async GET(req) {
     const id = req.query.id;
     if (id === undefined) {
-      const { opening, reflection, closing, photos } = await campaign.published();
-      return { campaign: { opening, reflection, closing, photos } };
+      // A link that names nobody shows no audience's photographs.
+      const { opening, reflection, closing } = await campaign.published();
+      return { campaign: { opening, reflection, closing, photos: [] } };
     }
     const record = await greetings.get(String(id));
     if (!record) throw new UserError('Greeting not found.', 404);

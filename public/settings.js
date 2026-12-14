@@ -2,12 +2,20 @@
 (() => {
   const { $, el, api, confirmAction, previewData, openPreview, previewer, state, on, emit } = Admin;
   const fields = [...document.querySelectorAll('[data-field]')];
-  let photos = [], dirty = false;
+  // A set of photographs for each audience. photos is the one being edited.
+  const GROUPS = ['staff', 'client', 'partner'];
+  const WHO = { staff: 'staff', client: 'clients', partner: 'partners' };
+  let sets = { staff: [], client: [], partner: [] }, group = 'staff';
+  let photos = sets.staff, dirty = false;
   const preview = previewer($('settingsPreview'), { tabs: false });
   const SAMPLE = { staff: 'Ada Obi', client: 'Northwind Limited', partner: 'Tunde Bello' };
   let screen = 1, audience = 'staff', previewTimer;
 
-  const sample = () => previewData({ audience, name: SAMPLE[audience] }, draftCampaign());
+  // On Our year the preview follows the set being edited; elsewhere, the audience being edited.
+  function sample() {
+    const who = screen === 3 ? group : audience;
+    return previewData({ audience: who, name: SAMPLE[who] }, draftCampaign());
+  }
   function refreshPreview() {
     if (!state.campaign) return;
     clearTimeout(previewTimer);
@@ -27,6 +35,13 @@
     refreshPreview();
   }));
 
+  document.querySelectorAll('[data-group]').forEach(button => button.addEventListener('click', () => {
+    group = button.dataset.group;
+    photos = sets[group];
+    document.querySelectorAll('[data-group]').forEach(b => b.setAttribute('aria-pressed', b === button));
+    renderPhotos();
+  }));
+
   const get = (object, path) => path.split('.').reduce((o, k) => o?.[k], object);
   const set = (object, path, value) => {
     const keys = path.split('.'), last = keys.pop();
@@ -36,7 +51,7 @@
   function content() {
     const out = {};
     fields.forEach(f => set(out, f.dataset.field, f.value));
-    out.photos = photos;
+    out.audiencePhotos = { staff: sets.staff, client: sets.client, partner: sets.partner };
     return out;
   }
 
@@ -47,7 +62,7 @@
     return out;
   };
 
-  const comparable = c => JSON.stringify([fields.map(f => get(c, f.dataset.field)), c.photos.map(p => [p.id, p.alt, p.focus])]);
+  const comparable = c => JSON.stringify([fields.map(f => get(c, f.dataset.field)), GROUPS.map(a => c.audiencePhotos?.[a] || []).map(list => list.map(p => [p.id, p.alt, p.focus]))]);
 
   function status() {
     const { draft, published, publishedAt } = state.campaign;
@@ -67,7 +82,11 @@
   function fill() {
     const { draft } = state.campaign;
     fields.forEach(f => { f.value = get(draft, f.dataset.field) ?? ''; });
-    photos = draft.photos.map(p => ({ ...p, focus: { ...p.focus } }));
+    for (const name of GROUPS) {
+      const list = draft.audiencePhotos?.[name] || [];
+      sets[name] = list.map(p => ({ ...p, focus: { ...p.focus } }));
+    }
+    photos = sets[group];
     dirty = false;
     renderPhotos();
     status();
@@ -145,7 +164,7 @@
   function renderPhotos() {
     $('photoCount').textContent = photos.length
       ? `${photos.length} photograph${photos.length === 1 ? '' : 's'}, shown in this order${photos.length > 6 ? ', on swipeable pages of six' : ''}. Drag to reorder.`
-      : 'No photographs yet. Recipients see an animated graphic.';
+      : `No photographs for ${WHO[group]} yet, so they see an animated graphic.`;
     refreshPreview();
     $('photoList').replaceChildren(...photos.map((photo, i) => {
       const button = (textContent, label, action) => {
@@ -315,6 +334,7 @@
 
   async function addPhotos(list, replacing) {
     let problem = '';
+    const target = photos;
     for (const file of list) {
       const progress = el('progress', { max: 1, value: 0 });
       const note = el('span', { textContent: 'Preparing' });
@@ -323,7 +343,7 @@
       try {
         if (!TYPES.includes(file.type)) throw new Error('Use a JPEG, PNG or WebP file.');
         if (file.size > 25_000_000) throw new Error('This file is over 25 MB.');
-        if (!replacing && photos.length >= 30) throw new Error('You already have 30 photographs.');
+        if (!replacing && target.length >= 30) throw new Error('This set already has 30 photographs.');
         const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' }).catch(() => {
           throw new Error('This file could not be read as an image.');
         });
@@ -332,9 +352,9 @@
         note.textContent = 'Uploading';
         const photo = await send({ full: full.data, thumb: thumb.data, w: full.width, h: full.height }, progress);
         const added = { ...photo, alt: replacing?.alt || '', focus: { x: 50, y: 50 } };
-        const at = replacing ? photos.indexOf(replacing) : -1;
-        if (at >= 0) photos[at] = added;
-        else photos.push(added);
+        const at = replacing ? target.indexOf(replacing) : -1;
+        if (at >= 0) target[at] = added;
+        else target.push(added);
         if (replacing && editing === replacing) { editing = added; fillEditor(); }
         renderPhotos();
         await save();
