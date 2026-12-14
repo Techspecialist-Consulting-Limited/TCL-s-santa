@@ -3,7 +3,6 @@ const Admin = (() => {
   const $ = id => document.getElementById(id);
   const MAX = { name: 60, headline: 50, message: 350, paragraphs: 3 };
   const LABELS = { staff: 'Staff', client: 'Client', partner: 'Partner' };
-  const SUBJECT = "Season's greetings from TechSpecialist";
 
   let passcode = sessionStorage.getItem('passcode') || '';
   const listeners = [];
@@ -51,13 +50,6 @@ const Admin = (() => {
     dialog.returnValue = 'no';
     dialog.showModal();
     return new Promise(resolve => dialog.addEventListener('close', () => resolve(dialog.returnValue === 'yes'), { once: true }));
-  }
-
-  function mailto(email, name, link, audience) {
-    const hello = CAMPAIGN_DEFAULTS.salutation(audience, name);
-    const greeting = hello.name.endsWith(',') ? `${hello.lead} ${hello.name}` : `${hello.lead} ${hello.name},`;
-    const body = `${greeting}\r\n\r\nWe have put together something for you as 2026 comes to a close. Open your greeting here:\r\n${link}\r\n\r\nWarm wishes,\r\nTechSpecialist`;
-    return `mailto:${encodeURIComponent(email).replace(/%40/g, '@')}?subject=${encodeURIComponent(SUBJECT)}&body=${encodeURIComponent(body)}`;
   }
 
   // The same data a recipient's browser would receive, built from unsaved fields.
@@ -173,6 +165,7 @@ const Admin = (() => {
   const standard = () => published().audiences[audience()].message;
   const isStandard = text => !text.trim() || Object.values(published().audiences).some(a => a.message === text);
 
+  let made = null;
   const fields = () => ({ audience: audience(), name: $('name').value.trim(), headline: $('headline').value.trim(), message: message.value });
 
   let liveTimer;
@@ -220,7 +213,7 @@ const Admin = (() => {
       const [id] = await create([item]), link = linkFor(id);
       $('link').value = link;
       $('open').href = link;
-      $('mail').href = mailto($('email').value.trim(), item.name, link, item.audience);
+      made = { name: item.name, email: $('email').value.trim(), link };
       $('resultTitle').textContent = `Link ready for ${item.name}`;
       $('result').hidden = false;
       $('resultTitle').focus();
@@ -230,6 +223,7 @@ const Admin = (() => {
     }
     submit.disabled = false;
   });
+  $('mail').addEventListener('click', () => EmailDialog.open(made));
   $('copy').addEventListener('click', () => copy($('link').value, $('copy')));
 
   /* ---------- Sections and sign-in ---------- */
@@ -280,5 +274,5 @@ const Admin = (() => {
   // Run after the other scripts have added their listeners.
   if (passcode) addEventListener('DOMContentLoaded', () => unlock().catch(() => sessionStorage.removeItem('passcode')));
 
-  return { $, el, api, previewer, create, copy, confirmAction, mailto, lines, linkFor, previewData, openPreview, published, state, on, emit, MAX, LABELS };
+  return { $, el, api, previewer, create, copy, confirmAction, lines, linkFor, previewData, openPreview, published, state, on, emit, MAX, LABELS };
 })();

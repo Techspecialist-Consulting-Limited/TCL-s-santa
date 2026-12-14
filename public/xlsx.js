@@ -58,6 +58,6 @@ const xlsx = (() => {
     ]);
   }
 
-  return { build };
+  return { build, zip };
 })();
 if (typeof module === 'object' && module.exports) module.exports = xlsx;

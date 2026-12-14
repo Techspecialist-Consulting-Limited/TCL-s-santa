@@ -194,3 +194,23 @@ test('saving and publishing wording leaves pictures alone, including ones saved 
   assert.equal(seen.opening.tagline, 'New line');
   assert.equal(seen.photos[0].url, photo.url);
 });
+
+test('the email carries each person their own name and link, and nothing unsafe', () => {
+  const email = require('../public/email');
+  const link = 'https://example.test/?g=abcdefghjk&x=1';
+  const message = email.build({ name: 'Ngọzi <Ade>\r\nBcc: x@y.z', link, assets: 'https://example.test/assets/' });
+  assert.equal(message.subject, 'Ngọzi <Ade> Bcc: x@y.z, you were part of our 2026 story!');
+  assert.ok(message.html.includes('Dear Ngọzi &lt;Ade&gt;'));
+  for (const body of [message.html, message.paste]) {
+    assert.ok(body.includes('href="https://example.test/?g=abcdefghjk&amp;x=1"'));
+    assert.ok(!/<script|<svg|display:\s*flex/i.test(body));
+  }
+  assert.ok(message.text.includes(link));
+
+  const file = email.eml({ name: 'Ngọzi\r\nBcc: x@y.z', link, assets: 'https://example.test/assets/', email: 'ada@example.test\r\nBcc: x@y.z' });
+  const headers = file.split('\r\n\r\n')[0];
+  assert.ok(!/^Bcc:/m.test(headers) && !/^To:/m.test(headers));
+  assert.match(headers, /^X-Unsent: 1$/m);
+  const html = Buffer.from(file.split('text/html; charset=utf-8')[1].split('--tcl-greeting')[0].split('\r\n\r\n')[1], 'base64').toString();
+  assert.ok(html.includes('Dear Ngọzi'));
+});

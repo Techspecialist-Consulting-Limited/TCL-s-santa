@@ -76,6 +76,24 @@
       <p class="meta">Download the list before closing this page.</p>
       <div class="actions"><button type="button" id="download" class="primary">Download Excel file</button></div>
       <ul class="made" id="made"></ul>
+
+      <h3>Email everyone with Outlook</h3>
+      <p class="meta" id="bulkNote"></p>
+      <div class="actions">
+        <button type="button" id="draftsFile">Download drafts file</button>
+        <a class="button" href="outlook-drafts.ps1" download>Download draft script</a>
+        <button type="button" id="emlZip">Download email files (.zip)</button>
+      </div>
+      <details class="how">
+        <summary>How to create the drafts</summary>
+        <ol>
+          <li>Put <b>greeting-drafts.csv</b> and <b>outlook-drafts.ps1</b> in the same folder.</li>
+          <li>Open that folder, type <b>powershell</b> in the address bar and press Enter.</li>
+          <li>Run <code>powershell -ExecutionPolicy Bypass -File .\outlook-drafts.ps1</code> and type <b>yes</b>.</li>
+          <li>Review the drafts in classic Outlook, then send them. The script never sends.</li>
+        </ol>
+        <p>This needs classic Outlook for Windows. Anywhere else, use the email files: open each one and send it.</p>
+      </details>
     </section>
   </div>
 
@@ -205,7 +223,7 @@
           <input id="link" readonly aria-label="Greeting link">
           <div class="actions">
             <button type="button" id="copy" class="primary">Copy link</button>
-            <a id="mail" class="button">Open email draft</a>
+            <button type="button" id="mail">Preview email</button>
             <a id="open" class="button" target="_blank" rel="noopener">Open the greeting</a>
           </div>
         </div>
@@ -247,6 +265,28 @@
     <button type="button" data-close>Close</button>
   </div>
   <div id="dialogPreview"></div>
+</dialog>
+
+<dialog id="emailDialog" aria-labelledby="emailTitle">
+  <div class="dialog-head">
+    <h2 id="emailTitle">Email</h2>
+    <button type="button" data-close>Close</button>
+  </div>
+  <p class="warn" id="emailLocal" hidden>This is a local test copy. Its link and pictures will not work for anyone else: make real emails on the live site.</p>
+  <label for="emailTo">To</label>
+  <input id="emailTo" type="email" autocomplete="off" placeholder="Their email address">
+  <label for="emailSubject">Subject</label>
+  <div class="subject"><input id="emailSubject" readonly><button type="button" id="emailSubjectCopy">Copy</button></div>
+  <p class="meta" id="emailPreviewText"></p>
+  <iframe id="emailFrame" title="How the email looks" sandbox="allow-popups allow-popups-to-escape-sandbox"></iframe>
+  <div class="actions">
+    <button type="button" class="primary" id="emailDesktop">Copy and open Outlook</button>
+    <button type="button" id="emailWeb">Copy and open Outlook on the web</button>
+    <button type="button" id="emailCopy">Copy formatted email</button>
+    <button type="button" id="emailEml">Download .eml</button>
+    <button type="button" id="emailHtml">Download HTML</button>
+  </div>
+  <p class="meta" id="emailStatus" role="status"></p>
 </dialog>
 
 <dialog id="photoDialog" aria-labelledby="photoTitle">
@@ -301,7 +341,9 @@
 </dialog>
 
 <script src="campaign-defaults.js"></script>
+<script src="email.js"></script>
 <script src="create.js"></script>
+<script src="email-ui.js"></script>
 <script src="xlsx.js"></script>
 <script src="send.js"></script>
 <script src="photos.js"></script>

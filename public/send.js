@@ -57,6 +57,8 @@
 
   function renderMade() {
     $('links').hidden = !made.length;
+    const missing = made.filter(p => !greetingEmail.address(p.email)).length;
+    $('bulkNote').textContent = `Creates a draft for each person in Outlook for you to review. Nothing is sent automatically.${missing ? ` ${missing} of ${made.length} have no email address and will be skipped.` : ''}`;
     $('madeTitle').textContent = `3. ${made.length} ${made.length === 1 ? 'link' : 'links'} ready`;
     $('made').replaceChildren(...made.map(p => {
       const button = el('button', { type: 'button', textContent: 'Copy link' });
@@ -64,7 +66,10 @@
       button.addEventListener('click', () => copy(p.link, button));
       const open = el('a', { href: p.link, target: '_blank', rel: 'noopener', textContent: 'Open' });
       open.setAttribute('aria-label', `Open the greeting for ${p.name}`);
-      return el('li', {}, el('b', { textContent: p.name }), el('span', { textContent: LABELS[p.audience] }), open, button);
+      const email = el('button', { type: 'button', textContent: 'Email' });
+      email.setAttribute('aria-label', `Email for ${p.name}`);
+      email.addEventListener('click', () => EmailDialog.open(p));
+      return el('li', {}, el('b', { textContent: p.name }), el('span', { textContent: LABELS[p.audience] }), open, button, email);
     }));
   }
 
@@ -136,7 +141,8 @@
     e.target.value = '';
     if (!file) return;
     if (file.size > 1_000_000) return ($('sendError').textContent = 'That file is over 1 MB. Split it into smaller files.');
-    let table = parse((await file.text()).replace(/^﻿/, ''));
+    let table = parse((await file.text()).replace(/^\ufeff/, ''));
+    if (table[0]?.some(c => /^(greeting )?link$/i.test(c.trim()))) return load(table);
     // A header row lets the columns come in any order.
     const header = table[0]?.map(c => c.trim().toLowerCase()) || [];
     const order = header.includes('name') ? header : ['name', 'email', 'audience'];
@@ -149,17 +155,41 @@
     check();
   });
 
-  function save(name, data, type) {
-    const a = el('a', { href: URL.createObjectURL(new Blob([data], { type })), download: name });
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  const save = (...file) => EmailDialog.download(...file);
+
+  // A list that already has links, such as an earlier download saved as CSV, is only loaded.
+  function load(table) {
+    const header = table[0].map(c => c.trim().toLowerCase().replace('greeting link', 'link'));
+    const get = (cells, column) => (cells[header.indexOf(column)] ?? '').trim();
+    const rows = table.slice(1).map(cells => ({
+      name: get(cells, 'name'), email: get(cells, 'email'), link: get(cells, 'link'),
+      audience: audienceFrom(get(cells, 'audience')) || chosen(),
+    }));
+    const usable = rows.filter(r => r.name && /^https?:\/\/[^\s]+[?&]g=[a-z0-9]{10}$/.test(r.link));
+    made.push(...usable.filter(r => !made.some(m => m.link === r.link)));
+    $('sendError').textContent = usable.length < rows.length ? `${rows.length - usable.length === 1 ? '1 row' : `${rows.length - usable.length} rows`} left out: no name or greeting link.` : '';
+    renderMade();
+    if (made.length) $('madeTitle').focus();
   }
 
-  $('template').addEventListener('click', () => save('greeting-template.csv', '﻿"name","email","audience"', 'text/csv'));
+  $('template').addEventListener('click', () => save('greeting-template.csv', '\ufeff"name","email","audience"', 'text/csv'));
   $('download').addEventListener('click', () => save('greeting-links.xlsx', xlsx.build('Greeting links', [
-    ['Name', 'Email', 'Audience', 'Greeting link'],
-    ...made.map(p => [p.name, p.email, LABELS[p.audience], p.link]),
+    ['Name', 'Email', 'Audience', 'Greeting link', 'Email subject'],
+    ...made.map(p => [p.name, p.email, LABELS[p.audience], p.link, greetingEmail.subject(p.name)]),
   ]), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'));
+
+  const quoted = v => `"${String(v).replace(/"/g, '""')}"`;
+  $('draftsFile').addEventListener('click', () => save('greeting-drafts.csv', '\ufeff' + [
+    ['Name', 'Email', 'Subject', 'Link', 'Html'],
+    ...made.map(p => {
+      const message = greetingEmail.build({ ...p, assets: EmailDialog.assets() });
+      return [p.name, p.email, message.subject, p.link, message.html];
+    }),
+  ].map(row => row.map(quoted).join(',')).join('\r\n'), 'text/csv'));
+  $('emlZip').addEventListener('click', () => save('greeting-emails.zip', xlsx.zip(made.map((p, i) => [
+    `${String(i + 1).padStart(3, '0')} ${EmailDialog.fileName(p.name)}.eml`,
+    greetingEmail.eml({ ...p, assets: EmailDialog.assets() }),
+  ])), 'application/zip'));
 
   check();
 })();

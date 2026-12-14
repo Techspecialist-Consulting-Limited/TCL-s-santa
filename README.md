@@ -7,6 +7,7 @@ Personalised year-end greetings from TechSpecialist Consulting Limited: a four-s
 Open `https://your-site/create` and enter the team passcode.
 
 - **Send greetings.** Add the pictures for staff, clients and partners (they go live as soon as they are added), type or import names, and create the links. Download them as an Excel file.
+- **Email.** Each link has an **Email** button: review the branded email, then copy it into Outlook or download it as `.eml` or HTML. For everyone at once, download the drafts file and `outlook-drafts.ps1`, which creates drafts in classic Outlook for Windows and never sends. Importing a CSV that already has a link column loads those links without making new ones. Emails use pictures from the live site, so make real ones there.
 - **More options → Wording.** Edit the shared wording. **Save draft** keeps changes private, **Preview draft** shows them, **Publish** makes them live on every link.
 - **More options → One custom greeting.** A single greeting with its own headline or message.
 - **More options → History.** Preview, copy, edit, deactivate or delete any greeting.
