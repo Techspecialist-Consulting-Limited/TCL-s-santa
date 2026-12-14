@@ -6,9 +6,10 @@ Personalised year-end greetings from TechSpecialist Consulting Limited: a four-s
 
 Open `https://your-site/create` and enter the team passcode.
 
-- **Create greetings.** One at a time with a live preview, or many at once by pasting from Excel or importing a CSV (`name, email, audience, message, headline`). Download the finished links as a CSV for mail merge.
-- **Campaign settings.** Edit the shared wording and photographs. Under Our year, staff, clients and partners each have their own photographs; an audience with none sees an animated graphic. **Save draft** keeps your changes private, **Preview draft** shows them, **Publish** makes them live on every link.
-- **Greeting history.** Preview, copy, edit, deactivate or delete any greeting. Editing keeps the same link.
+- **Send greetings.** Add the pictures for staff, clients and partners (they go live as soon as they are added), type or import names, and create the links. Download them as an Excel file.
+- **More options → Wording.** Edit the shared wording. **Save draft** keeps changes private, **Preview draft** shows them, **Publish** makes them live on every link.
+- **More options → One custom greeting.** A single greeting with its own headline or message.
+- **More options → History.** Preview, copy, edit, deactivate or delete any greeting.
 
 A greeting keeps the message it was created with. Headlines left empty, and everything on the other screens, follow whatever is published now.
 
@@ -19,10 +20,11 @@ Email addresses are never stored. Anyone who has a link can read that greeting a
 | Path | Purpose |
 |---|---|
 | `public/index.html`, `styles.css`, `app.js` | The four screens |
+| `public/xlsx.js` | Writes the links download as an Excel file |
 | `public/collage.js` | Fits any number of photographs into the space |
 | `public/effects.js` | Motion helpers and confetti |
 | `public/campaign-defaults.js` | Starting wording, shared by browser and server |
-| `public/create.html`, `create.css`, `create.js`, `bulk.js`, `settings.js`, `history.js` | The internal page |
+| `public/create.html`, `create.css`, `create.js`, `send.js`, `photos.js`, `settings.js`, `history.js` | The internal page |
 | `api/greetings.js` | Public: read a greeting. Passcode: create |
 | `api/admin.js` | Passcode: campaign, photographs, history |
 | `api/_lib/` | Storage, passcode checks, records |
@@ -37,7 +39,8 @@ Upstash Redis keys:
 |---|---|
 | `greeting:<id>` | One greeting. New records add `v`, `headline`, `createdAt`, `updatedAt`, `active` |
 | `greetings` | Sorted set of ids, newest first |
-| `campaign:draft`, `campaign:published` | Campaign content and photograph list |
+| `campaign:draft`, `campaign:published` | Campaign wording |
+| `campaign:photos` | Each audience's picture list |
 | `photo:<id>`, `photos` | Photograph addresses and sizes, and their ids |
 | `failed:<ip>` | Wrong-passcode count, kept 15 minutes |
 

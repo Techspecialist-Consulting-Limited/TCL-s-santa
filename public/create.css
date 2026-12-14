@@ -177,3 +177,12 @@ tbody tr:hover { background: #f6f9ff; }
 
 /* Four choices wrap on narrow phones */
 [aria-label="Who sees these photographs"] { flex-wrap: wrap; max-width: 100%; }
+
+/* Send greetings: one column, top to bottom */
+.send { max-width: 820px; margin: 0 auto; }
+.subs { flex-wrap: wrap; }
+.made { list-style: none; margin: 14px 0 0; padding: 0; }
+.made li { display: grid; grid-template-columns: minmax(0, 1fr) 70px auto auto; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+.made b { overflow-wrap: anywhere; }
+.made a { color: var(--blue); }
+@media (max-width: 480px) { .made li { grid-template-columns: 1fr auto auto; } .made span { display: none; } }

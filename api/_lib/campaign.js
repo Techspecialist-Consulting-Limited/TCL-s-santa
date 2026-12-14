@@ -38,21 +38,29 @@ function complete(saved) {
   return out;
 }
 
+// Before pictures had a place of their own they were saved along with the wording.
+function earlierPhotos(published, draft) {
+  const live = complete(published).audiencePhotos;
+  return Object.values(live).some(list => list.length) ? live : complete(draft).audiencePhotos;
+}
+
 async function load() {
-  const [draft, published] = (await redis([['GET', 'campaign:draft'], ['GET', 'campaign:published']]))
+  const [draft, published, photos] = (await redis([['GET', 'campaign:draft'], ['GET', 'campaign:published'], ['GET', 'campaign:photos']]))
     .map(v => (v ? JSON.parse(v) : null));
+  const audiencePhotos = photos ? complete({ audiencePhotos: photos }).audiencePhotos : earlierPhotos(published?.content, draft);
   return {
-    draft: complete(draft || published?.content),
-    published: complete(published?.content),
+    draft: { ...complete(draft || published?.content), audiencePhotos },
+    published: { ...complete(published?.content), audiencePhotos },
     publishedAt: published?.publishedAt || null,
     version: published?.version || 0,
   };
 }
 
-const published = async () => {
-  const saved = await one('GET', 'campaign:published');
-  return complete(saved ? JSON.parse(saved).content : null);
-};
+const published = async () => (await load()).published;
+
+const wording = ({ audiencePhotos, ...content }) => content;
+// Written before any wording is replaced, so pictures saved the old way are not lost with it.
+const keepPhotos = sets => ['SET', 'campaign:photos', JSON.stringify(sets)];
 
 // Photo addresses and sizes come from our own records, never from the browser.
 async function withPhotoRecords(photos) {
@@ -73,31 +81,34 @@ async function withPhotoRecords(photos) {
 }
 
 async function saveDraft(input) {
-  const content = complete(input);
-  for (const audience of Object.keys(content.audiencePhotos)) {
-    content.audiencePhotos[audience] = await withPhotoRecords(input?.audiencePhotos?.[audience]);
-  }
-  await one('SET', 'campaign:draft', JSON.stringify(content));
-  return content;
+  const { draft } = await load();
+  await redis([keepPhotos(draft.audiencePhotos), ['SET', 'campaign:draft', JSON.stringify(wording(complete(input)))]]);
+}
+
+async function savePhotos(input) {
+  const sets = {};
+  for (const audience of Object.keys(defaults.audiences)) sets[audience] = await withPhotoRecords(input?.[audience]);
+  await redis([keepPhotos(sets)]);
+  await removeUnusedPhotos(sets);
+  return load();
 }
 
 async function publish() {
   const { draft, version } = await load();
-  const saved = { content: draft, version: version + 1, publishedAt: new Date().toISOString() };
-  await redis([['SET', 'campaign:published', JSON.stringify(saved)], ['SET', 'campaign:draft', JSON.stringify(draft)]]);
-  await removeUnusedPhotos(draft);
+  const saved = { content: wording(draft), version: version + 1, publishedAt: new Date().toISOString() };
+  await redis([keepPhotos(draft.audiencePhotos), ['SET', 'campaign:published', JSON.stringify(saved)], ['SET', 'campaign:draft', JSON.stringify(saved.content)]]);
   return load();
 }
 
 async function discard() {
   const { published: live } = await load();
-  await one('SET', 'campaign:draft', JSON.stringify(live));
+  await redis([keepPhotos(live.audiencePhotos), ['SET', 'campaign:draft', JSON.stringify(wording(live))]]);
   return load();
 }
 
-// After publishing, files that neither copy refers to can be deleted.
-async function removeUnusedPhotos(content) {
-  const used = new Set(Object.values(content.audiencePhotos).flat().map(p => p.id));
+// Files that no audience's set refers to can be deleted.
+async function removeUnusedPhotos(sets) {
+  const used = new Set(Object.values(sets).flat().map(p => p.id));
   const all = await one('SMEMBERS', 'photos');
   const dayAgo = Date.now() - 24 * 60 * 60 * 1000;
   for (const id of all.filter(id => !used.has(id))) {
@@ -113,4 +124,4 @@ async function removeUnusedPhotos(content) {
   }
 }
 
-module.exports = { load, published, saveDraft, publish, discard, complete };
+module.exports = { load, published, saveDraft, savePhotos, publish, discard, complete };

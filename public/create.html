@@ -14,9 +14,8 @@
   <img src="assets/tcl-logo.jpg" alt="TechSpecialist" width="36" height="36">
   <h1>TCL Wrapped 2026</h1>
   <nav id="tabs" aria-label="Sections" hidden>
-    <button type="button" data-tab="create" aria-current="page">Create greetings</button>
-    <button type="button" data-tab="settings">Campaign settings <em id="settingsBadge" hidden></em></button>
-    <button type="button" data-tab="history">Greeting history</button>
+    <button type="button" data-tab="send" aria-current="page">Send greetings</button>
+    <button type="button" data-tab="more">More options <em id="settingsBadge" hidden></em></button>
   </nav>
 </header>
 
@@ -28,81 +27,68 @@
     <p class="error" id="gateError" role="alert"></p>
   </form>
 
-  <!-- Create greetings -->
-  <div id="tab-create" class="tab" hidden>
-    <div class="switch" role="group" aria-label="How many greetings">
-      <button type="button" id="modeOne" aria-pressed="true">One greeting</button>
-      <button type="button" id="modeMany" aria-pressed="false">Many at once</button>
-    </div>
-
-    <div id="one" class="split">
-      <div class="panel">
-        <form id="oneForm">
-          <fieldset class="choices">
-            <legend>Who is it for?</legend>
-            <label><input type="radio" name="audience" value="staff" checked><span><b>Staff</b><small data-headline="staff"></small></span></label>
-            <label><input type="radio" name="audience" value="client"><span><b>Client</b><small data-headline="client"></small></span></label>
-            <label><input type="radio" name="audience" value="partner"><span><b>Partner</b><small data-headline="partner"></small></span></label>
-          </fieldset>
-
-          <label for="name">Name of the person or organisation</label>
-          <input id="name" maxlength="60" required autocomplete="off">
-
-          <label for="headline">Headline <span>(leave empty for the standard one)</span></label>
-          <input id="headline" maxlength="50" autocomplete="off">
-
-          <label for="message">Message</label>
-          <textarea id="message" rows="5" maxlength="350" aria-describedby="count"></textarea>
-          <div class="under"><p class="meta" id="count"></p><button type="button" class="link" id="reset">Use the standard message</button></div>
-
-          <label for="email">Their email <span>(optional, only used for the draft)</span></label>
-          <input id="email" type="email" autocomplete="off">
-
-          <div class="actions">
-            <button class="primary">Create link</button>
-            <button type="button" id="previewOne" class="narrow-only">Preview</button>
-          </div>
-          <p class="error" id="oneError" role="alert"></p>
-        </form>
-
-        <div class="result" id="result" hidden>
-          <h2 id="resultTitle" tabindex="-1">Link ready</h2>
-          <input id="link" readonly aria-label="Greeting link">
-          <div class="actions">
-            <button type="button" id="copy" class="primary">Copy link</button>
-            <a id="mail" class="button">Open email draft</a>
-            <a id="open" class="button" target="_blank" rel="noopener">Open the greeting</a>
-          </div>
-        </div>
+  <!-- The everyday job -->
+  <div id="tab-send" class="tab send" hidden>
+    <section class="panel" aria-labelledby="picturesTitle">
+      <h2 id="picturesTitle">1. Pictures</h2>
+      <div class="switch" role="group" aria-label="Who sees these photographs">
+        <button type="button" data-group="staff" aria-pressed="true">Staff</button>
+        <button type="button" data-group="client" aria-pressed="false">Clients</button>
+        <button type="button" data-group="partner" aria-pressed="false">Partners</button>
       </div>
+      <p class="meta">Choose who they are for, then add them. Changes go live straight away.</p>
+      <p class="meta">Use real TCL photographs that the people receiving them may see. With none, a graphic is shown.</p>
+      <p class="warn" id="storageWarn" hidden></p>
+      <label class="drop" id="drop">
+        <input type="file" id="photoInput" accept="image/jpeg,image/png,image/webp" multiple>
+        <b>Choose pictures</b> or drop them here
+        <span>JPEG, PNG or WebP, up to 25 MB each</span>
+      </label>
+      <ul id="uploads" class="uploads" aria-live="polite"></ul>
+      <p class="meta" id="photoCount" role="status"></p>
+      <ol id="photoList" class="photos"></ol>
+      <p class="meta" id="photoSaved" role="status"></p>
+      <p class="error" id="photoSaveError" role="alert"></p>
+    </section>
 
-      <aside class="live" aria-label="Live preview">
-        <h2 class="sr-only">Live preview</h2>
-        <div id="livePreview"></div>
-      </aside>
-    </div>
-
-    <div id="many" class="panel" hidden>
-      <h2>Create many greetings</h2>
-      <p class="meta">Columns, in this order: <b>name, email, audience, message, headline</b>. Name and audience (staff, client or partner) are required. An empty message or headline uses the standard one.</p>
+    <section class="panel" aria-labelledby="whoTitle">
+      <h2 id="whoTitle">2. Names</h2>
+      <fieldset class="choices">
+        <legend>Who are they?</legend>
+        <label><input type="radio" name="sendTo" value="staff" checked><span><b>Staff</b></span></label>
+        <label><input type="radio" name="sendTo" value="client"><span><b>Clients</b></span></label>
+        <label><input type="radio" name="sendTo" value="partner"><span><b>Partners</b></span></label>
+      </fieldset>
+      <label for="names">Names, one per line <span>(an email after a comma is optional)</span></label>
+      <textarea id="names" rows="7" spellcheck="false" placeholder="Ada Obi&#10;Tunde Bello, tunde@example.com"></textarea>
+      <p class="meta" id="sendSummary" role="status"></p>
+      <p class="error" id="sendError" role="alert"></p>
       <div class="actions">
-        <button type="button" id="template">Download template</button>
+        <button type="button" id="send" class="primary" disabled>Create link</button>
+        <button type="button" id="sendPreview">Preview</button>
         <label class="button file">Import CSV file<input type="file" id="csvFile" accept=".csv,.tsv,.txt,text/csv"></label>
+        <button type="button" class="link" id="template">Download template</button>
       </div>
-      <label for="rows">Or paste rows from Excel</label>
-      <textarea id="rows" rows="5" placeholder="Ada Obi&#9;ada@example.com&#9;staff"></textarea>
-      <p class="meta" id="summary" role="status"></p>
-      <ul class="rows" id="rowList"></ul>
-      <div class="actions">
-        <button type="button" id="createMany" class="primary" disabled>Create links</button>
-        <button type="button" id="download" hidden>Download CSV with links</button>
-      </div>
-      <p class="error" id="manyError" role="alert"></p>
-    </div>
+    </section>
+
+    <section class="panel" id="links" aria-labelledby="madeTitle" hidden>
+      <h2 id="madeTitle" tabindex="-1">3. Links ready</h2>
+      <p class="meta">Download the list before closing this page.</p>
+      <div class="actions"><button type="button" id="download" class="primary">Download Excel file</button></div>
+      <ul class="made" id="made"></ul>
+    </section>
   </div>
 
-  <!-- Campaign settings -->
-  <div id="tab-settings" class="tab" hidden>
+  <!-- Everything else -->
+  <div id="tab-more" class="tab" hidden>
+    <div class="switch subs" role="group" aria-label="More options">
+      <button type="button" data-sub="settings" aria-pressed="true">Wording</button>
+      <button type="button" data-sub="create" aria-pressed="false">One custom greeting</button>
+      <button type="button" data-sub="history" aria-pressed="false">History</button>
+    </div>
+
+  <!-- Shared wording -->
+  <div id="tab-settings" class="sub">
     <div class="publish panel">
       <p id="draftState" role="status"></p>
       <div class="actions">
@@ -158,24 +144,7 @@
           <h2>Our year</h2>
           <label for="f-r-h">Headline</label><input id="f-r-h" data-field="reflection.headline" maxlength="60">
           <label for="f-r-t">Supporting line</label><input id="f-r-t" data-field="reflection.text" maxlength="140">
-
-          <h3>Photographs</h3>
-          <div class="switch" role="group" aria-label="Who sees these photographs">
-            <button type="button" data-group="staff" aria-pressed="true">Staff</button>
-            <button type="button" data-group="client" aria-pressed="false">Clients</button>
-            <button type="button" data-group="partner" aria-pressed="false">Partners</button>
-          </div>
-          <p class="meta">Staff, clients and partners each see their own photographs. Choose who they are for, then add them.</p>
-          <p class="meta">Use real TCL photographs approved for staff, clients and partners to see. With none, a graphic is shown.</p>
-          <p class="warn" id="storageWarn" hidden></p>
-          <label class="drop" id="drop">
-            <input type="file" id="photoInput" accept="image/jpeg,image/png,image/webp" multiple>
-            <b>Choose photographs</b> or drop them here
-            <span>JPEG, PNG or WebP, up to 25 MB each</span>
-          </label>
-          <ul id="uploads" class="uploads" aria-live="polite"></ul>
-          <p class="meta" id="photoCount" role="status"></p>
-          <ol id="photoList" class="photos"></ol>
+          <p class="meta">Pictures are added on <b>Send greetings</b>.</p>
         </section>
 
         <section class="panel" data-panel="4" aria-label="Finale" hidden>
@@ -199,8 +168,59 @@
     </div>
   </div>
 
+  <!-- One greeting with its own wording -->
+  <div id="tab-create" class="sub" hidden>
+    <div id="one" class="split">
+      <div class="panel">
+        <form id="oneForm">
+          <fieldset class="choices">
+            <legend>Who is it for?</legend>
+            <label><input type="radio" name="audience" value="staff" checked><span><b>Staff</b><small data-headline="staff"></small></span></label>
+            <label><input type="radio" name="audience" value="client"><span><b>Client</b><small data-headline="client"></small></span></label>
+            <label><input type="radio" name="audience" value="partner"><span><b>Partner</b><small data-headline="partner"></small></span></label>
+          </fieldset>
+
+          <label for="name">Name of the person or organisation</label>
+          <input id="name" maxlength="60" required autocomplete="off">
+
+          <label for="headline">Headline <span>(leave empty for the standard one)</span></label>
+          <input id="headline" maxlength="50" autocomplete="off">
+
+          <label for="message">Message</label>
+          <textarea id="message" rows="5" maxlength="350" aria-describedby="count"></textarea>
+          <div class="under"><p class="meta" id="count"></p><button type="button" class="link" id="reset">Use the standard message</button></div>
+
+          <label for="email">Their email <span>(optional, only used for the draft)</span></label>
+          <input id="email" type="email" autocomplete="off">
+
+          <div class="actions">
+            <button class="primary">Create link</button>
+            <button type="button" id="previewOne" class="narrow-only">Preview</button>
+          </div>
+          <p class="error" id="oneError" role="alert"></p>
+        </form>
+
+        <div class="result" id="result" hidden>
+          <h2 id="resultTitle" tabindex="-1">Link ready</h2>
+          <input id="link" readonly aria-label="Greeting link">
+          <div class="actions">
+            <button type="button" id="copy" class="primary">Copy link</button>
+            <a id="mail" class="button">Open email draft</a>
+            <a id="open" class="button" target="_blank" rel="noopener">Open the greeting</a>
+          </div>
+        </div>
+      </div>
+
+      <aside class="live" aria-label="Live preview">
+        <h2 class="sr-only">Live preview</h2>
+        <div id="livePreview"></div>
+      </aside>
+    </div>
+
+  </div>
+
   <!-- Greeting history -->
-  <div id="tab-history" class="tab" hidden>
+  <div id="tab-history" class="sub" hidden>
     <section class="panel">
       <div class="filters">
         <div><label for="search">Search by name</label><input id="search" type="search"></div>
@@ -217,6 +237,7 @@
         </table>
       </div>
     </section>
+  </div>
   </div>
 </main>
 
@@ -281,7 +302,9 @@
 
 <script src="campaign-defaults.js"></script>
 <script src="create.js"></script>
-<script src="bulk.js"></script>
+<script src="xlsx.js"></script>
+<script src="send.js"></script>
+<script src="photos.js"></script>
 <script src="settings.js"></script>
 <script src="history.js"></script>
 </body>

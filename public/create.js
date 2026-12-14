@@ -237,20 +237,19 @@ const Admin = (() => {
   const on = (name, run) => listeners.push([name, run]);
   const emit = (name, detail) => listeners.filter(l => l[0] === name).forEach(l => l[1](detail));
 
-  for (const [button, show, hide] of [['modeOne', 'one', 'many'], ['modeMany', 'many', 'one']]) {
-    $(button).addEventListener('click', () => {
-      $(show).hidden = false;
-      $(hide).hidden = true;
-      $('modeOne').setAttribute('aria-pressed', show === 'one');
-      $('modeMany').setAttribute('aria-pressed', show === 'many');
-    });
-  }
-
   document.querySelectorAll('[data-tab]').forEach(button => button.addEventListener('click', () => {
     document.querySelectorAll('[data-tab]').forEach(b => b.removeAttribute('aria-current'));
     button.setAttribute('aria-current', 'page');
     document.querySelectorAll('.tab').forEach(t => { t.hidden = t.id !== `tab-${button.dataset.tab}`; });
-    emit(button.dataset.tab);
+    emit(button.dataset.tab === 'more' ? sub : button.dataset.tab);
+  }));
+
+  let sub = 'settings';
+  document.querySelectorAll('[data-sub]').forEach(button => button.addEventListener('click', () => {
+    sub = button.dataset.sub;
+    document.querySelectorAll('[data-sub]').forEach(b => b.setAttribute('aria-pressed', b === button));
+    document.querySelectorAll('.sub').forEach(s => { s.hidden = s.id !== `tab-${sub}`; });
+    emit(sub);
   }));
 
   // The published content changed, so the form's standard wording does too.
@@ -265,7 +264,7 @@ const Admin = (() => {
     sessionStorage.setItem('passcode', passcode);
     $('gate').hidden = true;
     $('tabs').hidden = false;
-    $('tab-create').hidden = false;
+    $('tab-send').hidden = false;
     message.value = standard();
     update();
     refreshLive();

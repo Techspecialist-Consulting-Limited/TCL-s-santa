@@ -11,6 +11,7 @@ const state = async loaded => ({ ...(loaded || await campaign.load()), photoStor
 const ACTIONS = {
   campaign: () => state(),
   saveDraft: async body => { await campaign.saveDraft(body.content); return state(); },
+  savePhotos: async body => state(await campaign.savePhotos(body.audiencePhotos)),
   publish: async () => state(await campaign.publish()),
   discard: async () => state(await campaign.discard()),
   uploadPhoto: async body => ({ photo: await photos.upload(body) }),
