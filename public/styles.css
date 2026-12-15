@@ -9,7 +9,6 @@
   --display: 'Bricolage', 'Segoe UI', system-ui, sans-serif;
   --body: 'Figtree', 'Segoe UI', system-ui, sans-serif;
   --side: clamp(16px, 4.6vw, 56px);
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -39,27 +38,28 @@ h1:focus, h2:focus { outline: none; }
 .l3 { background: radial-gradient(80% 55% at 70% 45%, rgb(31 170 182 / .26), transparent 70%), radial-gradient(55% 40% at 5% 90%, rgb(242 102 34 / .3), transparent 70%), linear-gradient(175deg, #0d3a56, #0c2443 55%, #0a1a35); }
 .l4 { background: radial-gradient(60% 45% at 50% 46%, rgb(255 209 102 / .24), transparent 68%), radial-gradient(70% 45% at 50% 100%, rgb(242 102 34 / .3), transparent 72%), linear-gradient(180deg, #16296a, #101e4a 50%, #0a1430); }
 [data-scene='1'] .l1, [data-scene='2'] .l2, [data-scene='3'] .l3, [data-scene='4'] .l4 { opacity: 1; }
+/* The mask sits on a still box and only the rays inside it turn: a mask on a turning layer is
+   re-drawn every frame, and on phones that is what made the finale shimmer. The box is also
+   only as big as the visible light (about a third of what it was). */
 .rays {
-  position: absolute; left: 50%; top: 46%; width: 190vmax; height: 190vmax; margin: -95vmax 0 0 -95vmax; opacity: 0;
-  background: repeating-conic-gradient(rgb(255 224 150 / .16) 0 5deg, transparent 5deg 18deg);
-  -webkit-mask: radial-gradient(closest-side, #000 8%, transparent 62%); mask: radial-gradient(closest-side, #000 8%, transparent 62%);
+  position: absolute; left: 50%; top: 46%; width: 100vmax; height: 100vmax; margin: -50vmax 0 0 -50vmax; opacity: 0; visibility: hidden;
+  -webkit-mask: radial-gradient(closest-side, #000 12%, transparent 93%); mask: radial-gradient(closest-side, #000 12%, transparent 93%);
   transition: opacity 1.4s .3s;
 }
-[data-scene='4'] .rays { opacity: .7; animation: turn 60s linear infinite; }
-body.calm [data-scene='4'] .rays { opacity: .3; animation-play-state: paused; }
+.rays::before { content: ''; position: absolute; inset: 0; background: repeating-conic-gradient(rgb(255 224 150 / .16) 0 5deg, transparent 5deg 18deg); }
+[data-scene='4'] .rays { visibility: visible; opacity: .7; }
+[data-scene='4'] .rays::before { animation: turn 60s linear infinite; }
+body.calm [data-scene='4'] .rays { opacity: .3; }
+body.calm [data-scene='4'] .rays::before { animation-play-state: paused; }
 [data-scene='2'] .ribbon, [data-scene='3'] .ribbon, [data-scene='4'] .ribbon { opacity: .72; }
 @keyframes turn { to { transform: rotate(360deg); } }
 .ribbon { position: absolute; width: 96vmax; height: 96vmax; transition: transform 1.25s cubic-bezier(.65, 0, .2, 1), opacity .9s; }
-.ribbon svg { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 18px 28px rgb(3 10 28 / .45)); }
+.ribbon svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .ribbon.blue { left: 0; top: 0; transform-origin: 0 0; }
 .ribbon.orange { right: 0; bottom: 0; transform-origin: 100% 100%; }
-.layer { transform-box: view-box; animation: sway 13s ease-in-out infinite alternate; }
+.layer { transform-box: view-box; }
 .blue .layer { transform-origin: 0 0; }
 .orange .layer { transform-origin: 100% 100%; }
-.layer.a { animation-duration: 17s; animation-delay: -5s; }
-.layer.c { animation-duration: 9s; }
-.layer.d { animation-duration: 11s; animation-delay: -3s; }
-@keyframes sway { from { transform: scale(1) rotate(0); } to { transform: scale(1.07) rotate(2.6deg); } }
 [data-scene='1'] .blue { transform: scale(.62); }
 [data-scene='1'] .orange { transform: scale(.62); }
 [data-scene='2'] .blue { transform: translate(-3%, -5%) rotate(-12deg) scale(.55); }
@@ -69,7 +69,6 @@ body.calm [data-scene='4'] .rays { opacity: .3; animation-play-state: paused; }
 [data-scene='4'] .blue { transform: translate(-4%, -4%) rotate(-4deg) scale(.66); }
 [data-scene='4'] .orange { transform: rotate(5deg) scale(.82); }
 #dust { position: absolute; inset: 0; width: 100%; height: 100%; }
-.grain { position: absolute; inset: 0; background: var(--grain); opacity: .09; mix-blend-mode: overlay; }
 
 /* ---------- Shared scene frame ---------- */
 .progress {
@@ -178,8 +177,7 @@ body.calm [data-scene='4'] .rays { opacity: .3; animation-play-state: paused; }
   left: 6%; right: 6%; top: -23%; height: 100%; z-index: 2;
   display: flex; flex-direction: column; align-items: center; gap: 1cqw;
   padding: 5cqw 3cqw 0; border-radius: 3cqw; color: var(--navy);
-  background: var(--grain), linear-gradient(180deg, #fff, #eef2fa);
-  background-blend-mode: soft-light;
+  background: linear-gradient(180deg, #fff, #eef2fa);
   box-shadow: 0 -1cqw 5cqw rgb(16 38 74 / .2), inset 0 0 0 1px #fff;
 }
 .peek-line { font-size: max(12px, 4.8cqw); font-weight: 600; }
@@ -206,11 +204,9 @@ body.calm [data-scene='4'] .rays { opacity: .3; animation-play-state: paused; }
 .paper {
   position: absolute; inset: 0; z-index: -1; border-radius: 1.3em; transform-origin: top left;
   background:
-    var(--grain),
     radial-gradient(55% 30% at 0 100%, rgb(60 128 239 / .16), transparent),
     radial-gradient(55% 30% at 100% 0, rgb(242 102 34 / .13), transparent),
     linear-gradient(172deg, #fff 40%, #edf1fa);
-  background-blend-mode: soft-light, normal, normal, normal;
   box-shadow: 0 0 0 1px #fff, 0 0 0 .45em rgb(255 255 255 / .2), 0 0 3.5em -.5em rgb(255 196 120 / .65), 0 2.2em 3em -1.4em rgb(2 8 26 / .8);
 }
 .paper::before { content: ''; position: absolute; inset: .65em; border: 1px solid rgb(200 137 28 / .45); border-radius: .85em; }
@@ -286,11 +282,9 @@ dialog::backdrop { background: rgb(5 13 30 / .93); }
   position: relative; width: 100%; max-width: 30em; margin-top: 5em; color: var(--navy); text-shadow: none;
   border-radius: 1.8em; padding: 3.1em 1.2em 1.8em;
   background:
-    var(--grain),
     radial-gradient(70% 55% at 0 100%, rgb(60 128 239 / .36), transparent 70%),
     radial-gradient(70% 55% at 100% 100%, rgb(242 102 34 / .36), transparent 70%),
     linear-gradient(170deg, #fff, #f3f5fd);
-  background-blend-mode: soft-light, normal, normal, normal;
   box-shadow: 0 0 0 .16em #ffd166, 0 0 0 .55em rgb(255 209 102 / .24), 0 0 5em -.4em rgb(255 209 102 / .8), 0 2.4em 3.4em -1.4em rgb(0 0 0 / .85);
 }
 .bow { position: absolute; width: 17em; max-width: 92%; left: 50%; translate: -50% 0; bottom: calc(100% - 2.9em); filter: drop-shadow(0 .5em .6em rgb(60 30 0 / .45)); }
@@ -411,3 +405,28 @@ body.calm .glints i { animation-play-state: paused; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .sweep, #dust { display: none; }
 }
+
+/* ---------- Sound button ---------- */
+.sound {
+  position: fixed; top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); z-index: 40;
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; cursor: pointer;
+  color: #fff; background: rgb(8 18 42 / .62); border: 1px solid rgb(255 255 255 / .38);
+}
+.sound[hidden] { display: none; }
+.sound svg { width: 22px; height: 22px; fill: currentColor; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sound .on path:first-child, .sound .off path:first-child { stroke: none; }
+.sound .off, .sound.muted .on { display: none; }
+.sound.muted .off { display: block; }
+.sound:hover { background: rgb(8 18 42 / .85); }
+
+/* ---------- Phones and modest computers: the same design, without the costly extras ---------- */
+.lite .rays, .lite #dust { display: none; }
+.lite .ribbon { transition: opacity .9s; }
+.lite .year-stage, .lite .env-front, .lite .seal, .lite .bow, .lite .pocket-art, .lite .pocket-seal { filter: none; }
+.lite .artwork g > * { animation: none; filter: none; }
+.lite .shot { box-shadow: 0 0 0 1px rgb(255 209 102 / .7), 0 10px 18px -10px rgb(0 0 0 / .8); }
+.lite .shot img { animation: none; }
+.lite .sweep i { box-shadow: none; }
+/* On the finale, nothing blinks on a phone: the sparkles hold still and the button gleam rests. */
+.lite .glints i { animation: none; opacity: .6; transform: none; }
+.lite .btn::after { animation: none; display: none; }

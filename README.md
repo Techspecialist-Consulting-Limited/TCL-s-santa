@@ -24,6 +24,7 @@ Email addresses are never stored. Anyone who has a link can read that greeting a
 | `public/xlsx.js` | Writes the links download as an Excel file |
 | `public/collage.js` | Fits any number of photographs into the space |
 | `public/effects.js` | Motion helpers and confetti |
+| `public/sound.js` | Sleigh bells, chimes and a short carol, made in the browser (no audio files). Starts on the first tap; the corner button turns it off and the choice is remembered |
 | `public/campaign-defaults.js` | Starting wording, shared by browser and server |
 | `public/create.html`, `create.css`, `create.js`, `send.js`, `photos.js`, `settings.js`, `history.js` | The internal page |
 | `api/greetings.js` | Public: read a greeting. Passcode: create |

@@ -66,11 +66,14 @@
     </svg>
   </div>
   <canvas id="dust"></canvas>
-  <div class="grain"></div>
 </div>
 
 <ol class="progress" id="progress" hidden aria-hidden="true"><li></li><li></li><li></li><li></li></ol>
 <p class="sr-only" id="announce" role="status"></p>
+<button class="sound" id="sound" type="button" aria-pressed="true" aria-label="Sound on. Turn sound off" hidden>
+  <svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.6L12.5 19V5L7.6 9.5H4Z"/><path d="M16 8.6a4.6 4.6 0 0 1 0 6.8M18.6 6a8.2 8.2 0 0 1 0 12" fill="none"/></svg>
+  <svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.6L12.5 19V5L7.6 9.5H4Z"/><path d="m16.5 9.5 5 5m0-5-5 5" fill="none"/></svg>
+</button>
 
 <main id="story">
   <section class="scene s1" data-n="1" aria-labelledby="h1">
@@ -191,6 +194,7 @@
 </dialog>
 
 <script src="campaign-defaults.js"></script>
+<script src="sound.js"></script>
 <script src="effects.js"></script>
 <script src="collage.js"></script>
 <script src="app.js"></script>

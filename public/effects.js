@@ -1,6 +1,9 @@
 // Motion helpers, celebration particles and drifting gold dust. All of it rests for reduced motion.
 const motion = (() => {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Phones and tablets have little memory to spare for a page; so do older computers.
+  const lite = matchMedia('(pointer: coarse)').matches || navigator.deviceMemory <= 4 || navigator.hardwareConcurrency <= 4;
+  document.documentElement.classList.toggle('lite', lite);
   const can = typeof Element.prototype.animate === 'function';
   const COLOURS = ['#f26622', '#3c80ef', '#ffd166', '#f4f6fa', '#ffd166'];
   const EASE = 'cubic-bezier(.22,.8,.24,1)';
@@ -21,7 +24,7 @@ const motion = (() => {
   const rand = (a, b) => a + Math.random() * (b - a);
 
   function fitCanvas(canvas, ctx) {
-    const ratio = Math.min(devicePixelRatio || 1, 2);
+    const ratio = Math.min(devicePixelRatio || 1, lite ? 1.25 : 2);
     canvas.width = innerWidth * ratio;
     canvas.height = innerHeight * ratio;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -63,13 +66,14 @@ const motion = (() => {
     }
     ctx.globalAlpha = 1;
     if (bits.length) requestAnimationFrame(frame);
-    else { running = false; ctx.clearRect(0, 0, innerWidth, innerHeight); }
+    // An empty canvas the size of the screen still holds memory, so it is given back.
+    else { running = false; canvas.width = canvas.height = 0; }
   }
 
   function add(list) {
     if (still) return;
     if (!running) fitCanvas(canvas, ctx);
-    bits.push(...list);
+    bits.push(...(lite ? list.filter((_, i) => i % 2 === 0) : list));
     if (!running) {
       running = true;
       last = performance.now();
@@ -84,6 +88,7 @@ const motion = (() => {
 
   // A directed blast, in degrees: -90 is straight up.
   function cannon(x, y, degrees, count = 60, power = 1) {
+    sound.pop();
     const reach = Math.max(0.7, innerHeight / 800) * power;
     add(Array.from({ length: count }, (_, i) => particle(x, y, (degrees + rand(-19, 19)) * Math.PI / 180, rand(420, 1350) * reach,
       { drag: 1.5, kind: i % 5 === 0 ? 'streamer' : 'paper' })));
@@ -91,12 +96,14 @@ const motion = (() => {
 
   // A ring of streaks that opens and falls.
   function firework(x, y, colour, count = 34) {
+    sound.crackle();
     const reach = Math.max(0.75, Math.min(1.5, innerWidth / 800));
     add(Array.from({ length: count }, (_, i) => particle(x, y, (i / count) * Math.PI * 2, rand(250, 330) * reach,
       { c: colour, kind: 'spark', s: rand(2, 3.4), g: 190, drag: 2.3, life: rand(0.9, 1.4) })));
   }
 
   function sparks(x, y, count = 22) {
+    sound.ping();
     add(Array.from({ length: count }, () => particle(x, y, rand(0, Math.PI * 2), rand(120, 380),
       { c: COLOURS[2], kind: 'spark', s: rand(1.5, 3), g: 240, drag: 2.6, life: rand(0.5, 1) })));
   }
@@ -107,7 +114,7 @@ const motion = (() => {
   }
 
   /* ---------- Gold dust behind everything ---------- */
-  if (!still) {
+  if (!still && !lite) {
     const dust = document.getElementById('dust'), dctx = dust.getContext('2d');
     const sprite = document.createElement('canvas');
     sprite.width = sprite.height = 32;
@@ -144,5 +151,5 @@ const motion = (() => {
     requestAnimationFrame(drift);
   }
 
-  return { still, play, wait, cannon, firework, sparks, clear, EASE, SPRING };
+  return { still, lite, play, wait, cannon, firework, sparks, clear, EASE, SPRING };
 })();

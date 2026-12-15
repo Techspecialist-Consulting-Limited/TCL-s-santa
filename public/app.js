@@ -251,6 +251,7 @@
       });
     }
     if (n === 3) {
+      later(250, () => sound.chime());
       kinetic($('h3'), 60);
       rise($('sub'), 340);
       rise(controls, 800);
@@ -276,6 +277,7 @@
       later(1900, () => firework(innerWidth * 0.2, innerHeight * 0.2, '#ffd166'));
       later(2300, () => firework(innerWidth * 0.82, innerHeight * 0.14, '#6fa6ff'));
       later(2750, () => firework(innerWidth * 0.55, innerHeight * 0.1, '#ff8a3d'));
+      later(1500, () => sound.carol());
       // Then the screen settles into a still, warm composition.
       later(4600, () => document.body.classList.add('calm'));
     }
@@ -288,6 +290,7 @@
     busy = true;
     forget();
     motion.clear();
+    sound.stop();
     const from = current, forward = n > from;
     try {
       if (from === 1 && n === 2) await openEnvelope();
@@ -322,13 +325,23 @@
     skipIntro();
     const envelope = $('envelope'), peek = $('peek');
     const seal = centre($('seal'));
+    sound.jingle();
     sparks(seal.x, seal.y, 30);
     await play($('seal'), [{ opacity: 1, transform: 'none' }, { opacity: 1, transform: 'scale(1.3) rotate(-10deg)', offset: 0.4 }, { opacity: 0, transform: 'translateY(120%) rotate(45deg) scale(.5)' }], { duration: 380, fill: 'forwards' });
+    // How far the letter may rise: the screen was fitted to the closed envelope, so on a short window
+    // a full rise would carry the letter off the top. It stops below the progress bar instead.
+    const env = envelope.getBoundingClientRect(), top = peek.getBoundingClientRect();
+    const midY = env.top + env.height / 2;
+    const openTop = midY + (top.top - midY) * 1.06 + env.height * 0.09;
+    const lift = Math.max(0, Math.min(top.height * 0.52, (openTop - 48) / 1.06));
     envelope.classList.add('opening');
     play(envelope, [{ transform: 'none' }, { transform: 'translateY(9%) scale(1.06)' }], { duration: 760, fill: 'forwards' });
     await play($('flap'), [{ transform: 'rotateX(0deg)' }, { transform: 'rotateX(180deg)' }], { duration: 360, easing: 'ease-in-out', fill: 'forwards' });
     envelope.classList.add('open');
-    await play(peek, [{ transform: 'none' }, { transform: 'translateY(-52%)' }], { duration: 440, easing: SPRING, fill: 'forwards' });
+    // The title and button leave while the letter rises, so only the envelope is left to hand over.
+    scene(1).querySelectorAll('.s1-type, .s1-open .btn').forEach(node =>
+      node.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 360, easing: 'ease-out', fill: 'forwards' }));
+    await play(peek, [{ transform: 'none' }, { transform: `translateY(-${lift}px)` }], { duration: 440, easing: SPRING, fill: 'forwards' });
 
     if (!peek.animate || motion.still) {
       hide(scene(1));
@@ -337,9 +350,14 @@
       return enter(2);
     }
     const paperStart = peek.getBoundingClientRect(), pocketStart = $('envFront').getBoundingClientRect();
-    scene(1).querySelector('.compose').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' });
+    // The new letter and pocket start exactly on top of the old ones, so the old envelope can go at once.
+    scene(1).querySelector('.compose').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: 'forwards' });
     show(2);
     setScene(2);
+    // The letter's side rule belongs to the finished page; it arrives as the paper lands.
+    play($('letter').querySelector('.letter-head'), [{ borderRightColor: 'transparent' }, { borderRightColor: 'rgb(200 137 28 / .45)' }],
+      { duration: 360, delay: 640, fill: 'backwards' });
+    sound.whoosh();
     const flight = [flyFrom($('paper'), paperStart, 820), flyFrom($('pocket'), pocketStart, 820)];
     play($('letter').querySelector('.pocket-seal'),
       [{ opacity: 0, transform: 'scale(2.4) rotate(30deg)' }, { opacity: 1, transform: 'none' }],
@@ -352,6 +370,7 @@
   // The letter folds down to a point, and the year's photographs are dealt out from it.
   async function letterToPhotos() {
     const letter = $('letter');
+    sound.whoosh();
     const toY = innerHeight * 0.56 - centre(letter).y;
     await play(letter, [
       { opacity: 1, transform: 'none' },
@@ -367,6 +386,7 @@
   // The photographs gather, silk bands cross the screen, and the finale is underneath.
   async function sweepToFinale() {
     const old = scene(3), sweep = $('sweep');
+    sound.whoosh();
     if (motion.still || !old.animate) {
       hide(old);
     } else {
@@ -461,13 +481,15 @@
   }
 
   // Deal the photographs out from the middle of the space.
-  function place(spread, group, width, height, animate) {
+  function place(spread, group, width, height, animate, later) {
     collage.layout(group, width, height, 10).forEach((cell, i) => {
       const node = tile(group[i]);
       const tilt = group.length > 1 ? [-2.2, 1.8, 1.3, -1.6, 2, -1.2][i % 6] : -0.6;
       node.style.cssText = `left:${cell.x}px;top:${cell.y}px;width:${cell.w}px;height:${cell.h}px;rotate:${tilt}deg;--d:${i * -1.7}s`;
-      // Wide cells need the larger file to stay sharp.
-      if (cell.w * devicePixelRatio > 800) node.firstChild.src = group[i].url;
+      // Wide cells need the larger file to stay sharp. On a phone, only a photograph shown alone
+      // gets it: several full-size pictures at once can exhaust the memory and close the page.
+      if (cell.w * devicePixelRatio > 800 && (!motion.lite || photos.length === 1)) node.firstChild.src = group[i].url;
+      if (later) node.firstChild.loading = 'lazy';
       spread.append(node);
       if (!animate) return;
       const dx = width / 2 - (cell.x + cell.w / 2), dy = height / 2 - (cell.y + cell.h / 2);
@@ -506,7 +528,7 @@
       const spread = el('div', 'spread');
       page.append(spread);
       track.append(page);
-      place(spread, group, width - 24, usable - 24, animate && p === 0);
+      place(spread, group, width - 24, usable - 24, animate && p === 0, p > 0);
     });
     if (many) gallery.append(pager(track, groups.length));
   }
@@ -529,7 +551,8 @@
   }
 
   function preload() {
-    photos.forEach(p => { new Image().src = p.thumb || p.url; });
+    // The first page only; the rest load when it is swiped to.
+    photos.slice(0, 6).forEach(p => { new Image().src = p.thumb || p.url; });
   }
 
   /* ---------- Large photograph ---------- */
